@@ -106,6 +106,98 @@ p,label,td,th{line-height:1.8}
 input,select,textarea{font-size:15px!important;font-weight:500}
 #dashboard .grid strong{font-weight:800!important}
 
+
+/* ===== LINA Professional Admin Dashboard ===== */
+:root{
+ --lina-wine:#4b101f;--lina-wine-2:#6a2036;--lina-gold:#b8944d;
+ --lina-gold-soft:#ead9b2;--lina-ink:#291b1d;--lina-muted:#817276;
+ --lina-surface:rgba(255,253,249,.91);--lina-stroke:rgba(184,148,77,.24);
+}
+html{scroll-behavior:smooth}
+body{
+ font-family:'Cairo','Amiri',sans-serif!important;
+ color:var(--lina-ink)!important;
+ background-image:
+  linear-gradient(135deg,rgba(253,248,240,.91),rgba(253,248,240,.82)),
+  url('482214325_1015131987342880_3628823189970929011_n.jpg')!important;
+ background-size:cover!important;background-position:center!important;background-attachment:fixed!important;
+}
+body:before{opacity:.07!important}
+header{
+ background:linear-gradient(112deg,rgba(49,8,20,.97),rgba(91,22,43,.94) 58%,rgba(61,12,27,.97))!important;
+ border-bottom:1px solid rgba(234,217,178,.5)!important;
+ box-shadow:0 14px 38px rgba(49,8,20,.20)!important;
+ color:#fff!important;
+}
+header p,header h1{color:#fff!important}
+header p:first-child{color:#e6cb91!important;font-family:'Cormorant Garamond','Cairo',serif!important;font-size:.78rem;letter-spacing:.2em!important}
+header h1{font-size:clamp(1.25rem,2.5vw,1.85rem)!important;font-weight:900!important}
+header .max-w-6xl{max-width:1280px!important;padding-top:1.35rem!important;padding-bottom:1.35rem!important}
+main{max-width:1280px!important;padding-top:2.1rem!important;gap:1.5rem!important}
+#login-panel{
+ max-width:460px!important;margin-top:5vh!important;padding:2.3rem!important;
+ background:rgba(255,253,249,.94)!important;border:1px solid var(--lina-stroke)!important;
+ border-radius:26px!important;box-shadow:0 24px 70px rgba(49,8,20,.15),inset 0 1px 0 #fff!important;
+}
+#login-panel h2{font-size:1.5rem!important;font-weight:900!important}
+#login-panel label{display:block;font-weight:700;color:#624d52}
+#login-panel input{min-height:48px;padding:.8rem 1rem!important;margin-top:.45rem!important}
+#login-panel button{min-height:48px;font-size:.95rem!important}
+#dashboard{gap:1.35rem!important}
+#dashboard>div:first-child{
+ padding:1.15rem 1.35rem!important;border:1px solid var(--lina-stroke)!important;
+ border-radius:20px!important;background:rgba(255,253,249,.91)!important;
+ box-shadow:0 10px 30px rgba(49,8,20,.07)!important;
+}
+#dashboard>div:first-child h2{font-size:1.35rem!important;font-weight:900!important}
+#dashboard>div:first-child p{color:var(--lina-muted)!important}
+#dashboard .grid{gap:1rem!important}
+#dashboard .grid>div{
+ min-height:112px!important;padding:1.35rem!important;
+ border:1px solid var(--lina-stroke)!important;border-radius:21px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,250,240,.88))!important;
+ box-shadow:0 12px 28px rgba(49,8,20,.065),inset 0 1px 0 #fff!important;
+ transition:transform .22s ease,box-shadow .22s ease!important;
+}
+#dashboard .grid>div:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(49,8,20,.10)!important}
+#dashboard .grid strong{display:block;font-size:2rem!important;font-weight:900!important;color:var(--lina-wine)!important;line-height:1.25!important;margin-bottom:.35rem}
+#dashboard .grid p{font-weight:700!important;color:var(--lina-muted)!important}
+#dashboard>div.bg-white,#dashboard>section{
+ border:1px solid var(--lina-stroke)!important;border-radius:23px!important;
+ background:rgba(255,253,249,.94)!important;
+ box-shadow:0 14px 36px rgba(49,8,20,.075),inset 0 1px 0 #fff!important;
+ padding:1.35rem!important;
+}
+#dashboard h2{font-size:1.2rem!important;font-weight:900!important}
+#dashboard input[type="search"]{min-height:46px;padding:.75rem 1rem!important;background:#fff!important;border:1px solid rgba(75,16,31,.15)!important}
+#dashboard table{border-collapse:separate!important;border-spacing:0!important}
+#dashboard table thead{background:linear-gradient(90deg,#f3e8d1,#fbf6ec)!important}
+#dashboard table thead th{padding:1rem .9rem!important;color:var(--lina-wine)!important;font-size:.78rem!important;font-weight:900!important;border-bottom:1px solid rgba(184,148,77,.28)!important}
+#dashboard table tbody td{padding:.9rem!important;font-size:.78rem!important;color:#4d3e41!important;border-bottom:1px solid rgba(75,16,31,.065)!important}
+#dashboard table tbody tr:last-child td{border-bottom:0!important}
+#dashboard table tbody tr:hover{background:rgba(234,217,178,.19)!important}
+#status,#visitors-status{padding:.8rem 1rem!important;border-radius:13px!important;background:rgba(246,239,225,.75)!important;border:1px solid rgba(184,148,77,.20)!important;color:#705e5e!important;font-weight:600}
+#dashboard button{
+ border-radius:13px!important;font-weight:800!important;min-height:40px;
+}
+#dashboard button[onclick*="export"]{background:linear-gradient(135deg,#c6a35d,#a78037)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important}
+#dashboard button[onclick*="load"],#dashboard button[onclick*="render"]{background:linear-gradient(135deg,#6a2036,#421020)!important;color:#fff!important}
+header a,header button{border-color:rgba(234,217,178,.58)!important;color:#fff!important;background:rgba(255,255,255,.10)!important}
+header a:hover,header button:hover{background:rgba(255,255,255,.19)!important}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(184,148,77,.45)!important;outline-offset:3px}
+@media(max-width:760px){
+ main{padding-left:.85rem!important;padding-right:.85rem!important;padding-top:1rem!important}
+ #dashboard>div:first-child{align-items:stretch!important}
+ #dashboard>div:first-child button{width:100%}
+ #dashboard>section,#dashboard>div.bg-white{padding:1rem!important}
+ #dashboard .grid>div{min-height:96px!important;padding:1rem!important}
+ #dashboard .grid strong{font-size:1.65rem!important}
+ header .max-w-6xl{gap:1rem!important}
+ header .flex.gap-2{width:100%}
+ header .flex.gap-2>*{flex:1;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#dashboard .grid>div{transition:none!important}}
+
 </style>
 </head>
 <body class="min-h-screen">
