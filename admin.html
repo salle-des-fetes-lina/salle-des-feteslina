@@ -44,6 +44,55 @@ button:hover{transform:translateY(-2px);filter:saturate(1.08)}
 @media(max-width:640px){main{padding-top:1.2rem!important}#login-panel{padding:1.25rem!important}header .max-w-6xl{align-items:flex-start}header .flex.gap-2{width:100%;flex-wrap:wrap}header .flex.gap-2 a,header .flex.gap-2 button{flex:1;text-align:center}#dashboard .grid{gap:.65rem}#dashboard .grid>div{padding:1rem!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 
+
+/* LINA Glass Buttons — shared visual language */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+a[role="button"]{
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(181,148,73,.52)!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.24))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 7px 20px rgba(62,7,14,.09),0 1px 3px rgba(181,148,73,.12)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(145%)!important;
+  backdrop-filter:blur(14px) saturate(145%)!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease!important;
+}
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+a[role="button"]:hover{
+  transform:translateY(-2px);
+  border-color:rgba(181,148,73,.82)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 11px 26px rgba(62,7,14,.13),0 0 0 3px rgba(181,148,73,.10)!important;
+  filter:saturate(1.08);
+}
+button:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+input[type="reset"]:active,
+a[role="button"]:active{transform:translateY(0) scale(.985)}
+button:focus-visible,
+input[type="button"]:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="reset"]:focus-visible,
+a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"]{transition:none!important}}
+
+/* Preserve contrast on primary burgundy administration actions */
+#login-panel button,
+#dashboard button,
+header button{
+  background:linear-gradient(135deg,rgba(93,13,24,.88),rgba(62,7,14,.78))!important;
+  color:#fff!important;
+  border-color:rgba(226,202,139,.72)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 22px rgba(62,7,14,.18)!important;
+}
+
 </style>
 </head>
 <body class="min-h-screen">
