@@ -5,24 +5,28 @@
 <title>الملف الشخصي للإدارة | قاعة لينا</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--wine:#641f34;--wine-dark:#35121f;--gold:#d8b56d;--cream:#fbf6ec;--ink:#38252a;--muted:#82727a;--line:rgba(216,181,109,.28)}
+:root{--wine:#5D0D18;--wine-dark:#3E070E;--gold:#B59449;--cream:#FDF8F0;--ink:#2A1614;--muted:#786b68;--line:rgba(181,148,73,.28)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{font-family:Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 8% 8%,rgba(216,181,109,.20),transparent 27%),radial-gradient(ellipse at 95% 35%,rgba(100,31,52,.07),transparent 30%),linear-gradient(135deg,#fcfaf5 0%,#f3e9dc 54%,#faf6ef 100%);color:var(--ink)}
-header{position:relative;overflow:hidden;background:linear-gradient(115deg,#32111e 0%,#702b43 52%,#421827 100%)!important;border-bottom:1px solid rgba(216,181,109,.55)}
+html{font-family:'Cairo','Amiri',sans-serif}body{font-family:'Cairo','Amiri',sans-serif;line-height:1.75;background-color:#FDF8F0;background-image:radial-gradient(ellipse at 50% 0%,rgba(226,202,139,.26) 0%,rgba(181,148,73,.10) 42%,transparent 68%),radial-gradient(circle at 15% 32%,rgba(93,13,24,.06) 0%,transparent 45%),radial-gradient(circle at 86% 68%,rgba(181,148,73,.14) 0%,transparent 48%),linear-gradient(to right,rgba(181,148,73,.055) 1px,transparent 1px),linear-gradient(to bottom,rgba(181,148,73,.055) 1px,transparent 1px);background-size:100% 100%,100% 100%,100% 100%,34px 34px,34px 34px;color:var(--ink)}
+body,button,input,a{font-family:'Cairo','Amiri',sans-serif}h1,h2,h3,strong,button{letter-spacing:-.2px}p,label{line-height:1.85}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#3E070E 0%,#5D0D18 52%,#3E070E 100%)!important;border-bottom:1px solid rgba(181,148,73,.62)}
 header:before{content:"";position:absolute;width:430px;height:430px;border:1px solid rgba(244,223,176,.17);border-radius:50%;left:-120px;top:-285px;box-shadow:0 0 0 35px rgba(244,223,176,.025),0 0 0 75px rgba(244,223,176,.02);pointer-events:none}
 header:after{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(244,223,176,.12);border-radius:50%;right:24%;bottom:-175px;pointer-events:none}
 header>div{position:relative;z-index:1;min-height:116px}header h1{font-size:clamp(21px,3vw,29px);letter-spacing:-.5px}
 header a{border-color:rgba(244,223,176,.5)!important;background:rgba(255,255,255,.07);backdrop-filter:blur(8px);border-radius:12px!important;padding:11px 16px!important;font-weight:700}
 header a:hover{background:rgba(244,223,176,.16);border-color:var(--gold)!important;transform:translateY(-2px)}
 main{padding-top:34px!important;padding-bottom:60px!important}#content{gap:20px!important}
-.panel{position:relative;background:rgba(255,255,255,.91);border:1px solid var(--line);border-radius:25px;box-shadow:0 14px 38px rgba(61,25,36,.065),inset 0 1px 0 rgba(255,255,255,.9);padding:26px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;backdrop-filter:blur(12px)}
+.panel{position:relative;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:25px;box-shadow:0 14px 38px rgba(42,22,20,.065),inset 0 1px 0 rgba(255,255,255,.9);padding:26px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;backdrop-filter:blur(12px)}
 .panel:hover{box-shadow:0 18px 44px rgba(61,25,36,.095);border-color:rgba(216,181,109,.48)}
 .profile-hero{padding:28px 30px;overflow:hidden;background:linear-gradient(115deg,rgba(255,255,255,.97),rgba(255,251,243,.94))!important}
 .profile-hero:after{content:"LINA";position:absolute;left:26px;bottom:-25px;font-size:90px;font-weight:900;letter-spacing:7px;color:rgba(100,31,52,.035);pointer-events:none}
 #avatar{width:92px!important;height:92px!important;border-radius:26px!important;border:4px solid #fff!important;outline:1px solid rgba(216,181,109,.6);box-shadow:0 10px 24px rgba(53,18,31,.19)!important;font-size:36px!important}
 #name-heading{font-size:clamp(21px,3vw,27px);letter-spacing:-.4px}
-.section-kicker{font-size:10px;color:#a17b3f;font-weight:900;letter-spacing:.13em;margin-bottom:5px}.panel h3{letter-spacing:-.25px}
+.section-kicker{font-family:'Cormorant Garamond','Amiri',serif;font-size:12px;color:#9b7839;font-weight:700;letter-spacing:.13em;margin-bottom:5px}.panel h3{letter-spacing:-.25px;font-weight:800}
 .profile-nav{gap:12px!important}.profile-nav a{display:flex;align-items:center;justify-content:center;gap:9px;padding:15px 14px;border-radius:15px;background:rgba(255,255,255,.88);border:1px solid var(--line);box-shadow:0 5px 14px rgba(61,25,36,.035);font-size:13px;font-weight:800;color:var(--wine);transition:all .2s}
 .profile-nav a:hover{background:linear-gradient(135deg,#fff,#fbf2e4);border-color:var(--gold);box-shadow:0 9px 20px rgba(100,31,52,.09);transform:translateY(-3px)}
 #details>div{padding:14px 15px;border:1px solid rgba(216,181,109,.20);border-radius:15px;background:linear-gradient(135deg,#fffdfa,#fbf7f0);min-width:0}
