@@ -110,7 +110,7 @@ async function logout(){await client.auth.signOut();customers=[];el('dashboard')
 async function loadCustomers(){
  el('status').textContent='جارٍ تحميل بيانات الحسابات...';
  const {data,error}=await client.rpc('admin_list_lina_customers');
- if(error){console.error('LINA admin RPC error:',error);el('status').textContent='خطأ ('+(error.code||'بدون رمز')+'): '+(error.message||'تعذر تحميل البيانات')+(error.details?' — '+error.details:'');return}
+ if(error){console.error('LINA admin RPC error:',error);el('status').textContent='خطأ ('+(error.code||'بدون رمز')+'): '+(error.message||'تعذر تحميل البيانات')+(error.details?' — '+error.details:'');await loadVisitors();return}
  customers=data||[];el('total').textContent=customers.length;
  el('known').textContent=customers.filter(x=>x.device_type&&x.device_type!=='غير معروف').length;
  renderRows();el('status').textContent='تم تحميل البيانات بنجاح.';
@@ -142,7 +142,7 @@ function exportVisitorsCSV(){
  const header=['معرّف المتصفح','نوع الجهاز','نظام التشغيل','المتصفح','فئة الشاشة','أول زيارة','الموقع'];
  const lines=[header,...visitors.map(v=>[v.visitor_id,v.device_type,v.operating_system,v.browser_name,v.screen_class,v.first_seen,'غير مجمّع'])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
  const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
- const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='lina-visitors.xlsx.csv';link.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='lina-visitors.csv';link.click();URL.revokeObjectURL(url);
 }
 function exportCSV(){
  const header=['الاسم الكامل','البريد الإلكتروني','الهاتف','المدينة','نوع الجهاز','تاريخ التسجيل'];
