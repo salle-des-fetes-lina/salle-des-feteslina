@@ -3544,8 +3544,27 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     localStorage.setItem('lina_visitor_id', visitorId);
                 }
             } catch (e) { return; }
-            const { error } = await client.from('site_visitors')
-                .upsert({ visitor_id: visitorId }, { onConflict: 'visitor_id', ignoreDuplicates: true });
+            const ua = navigator.userAgent || '';
+            const deviceType = getLinaDeviceType();
+            const operatingSystem = /Windows/i.test(ua) ? 'Windows' :
+                /Android/i.test(ua) ? 'Android' :
+                /iPhone|iPad|iPod/i.test(ua) ? 'iOS/iPadOS' :
+                /Mac OS|Macintosh/i.test(ua) ? 'macOS' :
+                /Linux/i.test(ua) ? 'Linux' : 'غير معروف';
+            const browserName = /Edg\//i.test(ua) ? 'Microsoft Edge' :
+                /OPR\//i.test(ua) ? 'Opera' :
+                /Firefox\//i.test(ua) ? 'Firefox' :
+                /Chrome\//i.test(ua) && !/Edg\//i.test(ua) ? 'Chrome' :
+                /Safari\//i.test(ua) && !/Chrome\//i.test(ua) ? 'Safari' : 'متصفح آخر';
+            const screenWidth = Math.max(window.innerWidth || 0, window.screen?.width || 0);
+            const screenClass = screenWidth < 600 ? 'هاتف' : screenWidth < 1024 ? 'لوحي/متوسط' : 'حاسوب/شاشة كبيرة';
+            const { error } = await client.from('site_visitors').upsert({
+                visitor_id: visitorId,
+                device_type: deviceType,
+                operating_system: operatingSystem,
+                browser_name: browserName,
+                screen_class: screenClass
+            }, { onConflict: 'visitor_id' });
             if (error) console.warn('LINA visitor tracking:', error.message);
         }
 
