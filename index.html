@@ -3783,7 +3783,46 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             const reportWindow = window.open('', '_blank', 'width=900,height=700');
             if (!reportWindow) return showToast('اسمح بفتح النافذة لإنشاء التقرير');
             const reportRows = rows.map(b => `<tr><td>${safe(b.ref)}</td><td>${safe(b.customer_name)}</td><td>${safe(b.event_date)}</td><td>${safe(b.shift)}</td><td>${safe(b.status)}</td><td>${formatLinaMoney(b.total_amount)}</td><td>${formatLinaMoney(b.deposit_amount)}</td></tr>`).join('');
-            reportWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير حجوزات قاعة لينا</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#2a1614}h1{color:#5d0d18} .stats{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.stats div{border:1px solid #b59449;padding:12px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#f6efdf}@media print{button{display:none}}</style><h1>قاعة الحفلات لينا — تقرير الحجوزات</h1><p>تاريخ إنشاء التقرير: ${new Date().toLocaleString('ar-DZ')}</p><div class="stats"><div>عدد الحجوزات: <b>${rows.length}</b></div><div>الإجمالي المدخل: <b>${formatLinaMoney(total)}</b></div><div>العربون: <b>${formatLinaMoney(deposits)}</b></div><div>المتبقي: <b>${formatLinaMoney(remaining)}</b></div></div><table><thead><tr><th>المرجع</th><th>الزبون</th><th>التاريخ</th><th>الفترة</th><th>الحالة</th><th>الإجمالي</th><th>العربون</th></tr></thead><tbody>${reportRows}</tbody></table><p>المبالغ المالية تعتمد فقط على البيانات التي أدخلتها الإدارة.</p><script>window.onload=()=>window.print()<\/script></html>`);
+            reportWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>تقرير حجوزات قاعة لينا</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#2a1614}h1{color:#5d0d18} .stats{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0}.stats div{border:1px solid #b59449;padding:12px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:8px;text-align:right}th{background:#f6efdf}@media print{button{display:none}}
+/* LINA Glass Buttons — shared visual language */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+a[role="button"]{
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(181,148,73,.52)!important;
+  border-radius:14px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.24))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 7px 20px rgba(62,7,14,.09),0 1px 3px rgba(181,148,73,.12)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(145%)!important;
+  backdrop-filter:blur(14px) saturate(145%)!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease!important;
+}
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+a[role="button"]:hover{
+  transform:translateY(-2px);
+  border-color:rgba(181,148,73,.82)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 11px 26px rgba(62,7,14,.13),0 0 0 3px rgba(181,148,73,.10)!important;
+  filter:saturate(1.08);
+}
+button:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+input[type="reset"]:active,
+a[role="button"]:active{transform:translateY(0) scale(.985)}
+button:focus-visible,
+input[type="button"]:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="reset"]:focus-visible,
+a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"]{transition:none!important}}
+
+</style><h1>قاعة الحفلات لينا — تقرير الحجوزات</h1><p>تاريخ إنشاء التقرير: ${new Date().toLocaleString('ar-DZ')}</p><div class="stats"><div>عدد الحجوزات: <b>${rows.length}</b></div><div>الإجمالي المدخل: <b>${formatLinaMoney(total)}</b></div><div>العربون: <b>${formatLinaMoney(deposits)}</b></div><div>المتبقي: <b>${formatLinaMoney(remaining)}</b></div></div><table><thead><tr><th>المرجع</th><th>الزبون</th><th>التاريخ</th><th>الفترة</th><th>الحالة</th><th>الإجمالي</th><th>العربون</th></tr></thead><tbody>${reportRows}</tbody></table><p>المبالغ المالية تعتمد فقط على البيانات التي أدخلتها الإدارة.</p><script>window.onload=()=>window.print()<\/script></html>`);
             reportWindow.document.close();
         }
 
