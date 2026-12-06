@@ -3021,11 +3021,6 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         }
 
         function closeAuthModal() {
-            if (!window.appState?.authUser) {
-                enforceLinaAuthentication();
-                showToast('سجّل الدخول أو أنشئ حساباً لمتابعة تصفح الموقع');
-                return;
-            }
             const modal = document.getElementById('auth-modal');
             if (!modal) return;
             modal.classList.add('hidden');
@@ -3455,21 +3450,24 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 await loadAdminBookings();
                 initLinaRealtime();
             }
+            if (window._linaPendingBookingAfterAuth) {
+                window._linaPendingBookingAfterAuth = false;
+                setTimeout(() => {
+                    const form = document.getElementById('booking-form');
+                    if (form) form.requestSubmit();
+                }, 150);
+            }
         }
 
         async function initLinaAuth() {
             const client = getSupabaseClient();
             if (!client) {
-                enforceLinaAuthentication();
-                showToast('يلزم الاتصال بخدمة الحسابات لتصفح الموقع');
+                showToast('تعذر الاتصال بخدمة الحسابات حالياً؛ يمكنك تصفح الموقع وإعادة المحاولة عند الحجز');
                 return;
             }
             const { data: { session } } = await client.auth.getSession();
             if (session?.user) {
                 await hydrateLinaAuth(session, session.user);
-            } else {
-                enforceLinaAuthentication();
-                openAuthModal();
             }
             client.auth.onAuthStateChange((event, session) => {
                 if (session?.user) {
@@ -3484,7 +3482,6 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     window.appState.isAdmin = false;
                     window.appState.bookings = [];
                     syncAuthViews();
-                    enforceLinaAuthentication();
                 }
             });
         }
@@ -3990,6 +3987,24 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
         async function handleBookingSubmit(event) {
             event.preventDefault();
+
+            // لا نطلب تسجيل الدخول عند تصفح الموقع؛ المصادقة مطلوبة فقط لإرسال الحجز.
+            const authClient = getSupabaseClient();
+            let activeSession = null;
+            if (authClient) {
+                const { data: { session } = {} } = await authClient.auth.getSession();
+                activeSession = session;
+            }
+            if (!activeSession?.user) {
+                window._linaPendingBookingAfterAuth = true;
+                openAuthModal();
+                showToast(authClient
+                    ? 'سجّل الدخول أو أنشئ حساباً لإكمال الحجز؛ ستبقى بياناتك محفوظة'
+                    : 'خدمة الحسابات غير متاحة حالياً. حاول مجدداً بعد الاتصال بـ Supabase');
+                return;
+            }
+            window._linaPendingBookingAfterAuth = false;
+
             const name = document.getElementById('booking-name')?.value.trim();
             const phone = document.getElementById('booking-phone')?.value.trim();
             const date = document.getElementById('booking-date')?.value;
