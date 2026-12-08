@@ -2,278 +2,152 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>إدارة الزبائن | قاعة لينا</title>
+<title>لوحة الإدارة | قاعة حفلات لينا</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--burgundy:#641f34;--gold:#d8b56d;--cream:#fbf6ec}
-body{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#fbf6ec,#f4ead8);color:#38252a}
-
-/* LINA Admin — light burgundy & gold glass interface */
-:root{--burgundy:#641f34;--burgundy-deep:#421323;--gold:#c49a45;--gold-light:#ead8aa;--cream:#fffdf8;--ink:#38252a}
+:root{--wine:#641f34;--wine-deep:#421323;--wine-soft:#812e49;--gold:#d8b56d;--gold-dark:#b8944d;--cream:#fbf6ec;--ink:#38252a;--muted:#88777a;--glass:rgba(255,251,245,.76);--line:rgba(216,181,109,.48)}
 *{box-sizing:border-box}
-body{background-color:#FDF8F0!important;background-image:radial-gradient(ellipse at 12% 5%,rgba(216,181,109,.14),transparent 34%),linear-gradient(rgba(253,248,240,.86),rgba(253,248,240,.91)),url('482214325_1015131987342880_3628823189970929011_n.jpg')!important;background-size:100% 100%,100% 100%,cover!important;background-position:center,center,center!important;background-attachment:scroll,scroll,fixed!important;color:var(--ink)}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(93,13,24,.15) .7px,transparent .7px);background-size:18px 18px;z-index:0}body>*{position:relative;z-index:1}
-header{background:linear-gradient(115deg,rgba(255,255,255,.88),rgba(255,250,240,.76))!important;color:var(--burgundy)!important;border-bottom:1px solid rgba(196,154,69,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 35px rgba(70,26,40,.08)!important}
-header p,header h1{color:var(--burgundy)!important}
-header p:first-child{letter-spacing:.16em;font-weight:800}
-header a,header button{background:rgba(255,255,255,.58)!important;color:var(--burgundy)!important;border:1px solid rgba(196,154,69,.48)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 16px rgba(70,26,40,.07);backdrop-filter:blur(12px);transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
-header a:hover,header button:hover{transform:translateY(-2px);background:rgba(255,255,255,.92)!important;box-shadow:0 8px 22px rgba(196,154,69,.22),inset 0 1px 0 #fff}
-main{padding-top:2rem!important;padding-bottom:3rem!important}
-#login-panel,#dashboard>div>div,#dashboard>div>section,#dashboard>section,#dashboard .bg-white{background:rgba(255,255,255,.68)!important;border:1px solid rgba(196,154,69,.28)!important;border-radius:22px!important;box-shadow:0 14px 38px rgba(70,26,40,.07),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-#login-panel{padding:2rem!important}
-#login-panel h2,#dashboard h2{color:var(--burgundy)!important}
-input{background:rgba(255,255,255,.82)!important;border:1px solid rgba(100,31,52,.16)!important;border-radius:13px!important;outline:none;transition:border-color .2s,box-shadow .2s}
-input:focus{border-color:var(--gold)!important;box-shadow:0 0 0 4px rgba(196,154,69,.14)!important}
-button{cursor:pointer}
-button:not([id="logout"]){border-radius:14px!important;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease!important}
-button:hover{transform:translateY(-2px);filter:saturate(1.08)}
-#login-panel button,#dashboard>div>button{background:linear-gradient(135deg,#6f263e,#4c172b)!important;color:#fff!important;border:1px solid rgba(234,216,170,.65)!important;box-shadow:0 8px 20px rgba(100,31,52,.18),inset 0 1px 0 rgba(255,255,255,.22)!important}
-#dashboard .grid>div{position:relative;overflow:hidden;padding:1.25rem!important}
-#dashboard .grid>div:after{content:"";position:absolute;width:92px;height:92px;border-radius:50%;left:-26px;top:-30px;background:radial-gradient(circle,rgba(216,181,109,.20),transparent 70%);pointer-events:none}
-#dashboard .grid strong{font-size:2rem!important;color:var(--burgundy)!important}
-#dashboard .bg-white.rounded-2xl{padding:1.2rem!important}
-#dashboard table thead{background:linear-gradient(90deg,#f6ecd8,#fff9ed)!important}
-#dashboard table th{font-weight:800;white-space:nowrap}
-#dashboard table tbody tr{transition:background .18s ease}
-#dashboard table tbody tr:hover{background:rgba(216,181,109,.10)!important}
-#dashboard table td{border-bottom:1px solid rgba(100,31,52,.07)}
-#dashboard button[onclick="exportCSV()"]{background:linear-gradient(135deg,#d7b56d,#b78b38)!important;color:#fff!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 7px 18px rgba(183,139,56,.20),inset 0 1px 0 rgba(255,255,255,.42)!important}
-#dashboard button[onclick="loadCustomers()"]{background:linear-gradient(135deg,#6f263e,#4c172b)!important}
-#status{padding:.65rem .85rem;border-radius:12px;background:rgba(248,242,232,.75);border:1px solid rgba(196,154,69,.16)}
-@media(max-width:640px){main{padding-top:1.2rem!important}#login-panel{padding:1.25rem!important}header .max-w-6xl{align-items:flex-start}header .flex.gap-2{width:100%;flex-wrap:wrap}header .flex.gap-2 a,header .flex.gap-2 button{flex:1;text-align:center}#dashboard .grid{gap:.65rem}#dashboard .grid>div{padding:1rem!important}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
-
-
-/* LINA Glass Buttons — shared visual language */
-button,
-input[type="button"],
-input[type="submit"],
-input[type="reset"],
-a[role="button"]{
-  position:relative;
-  isolation:isolate;
-  border:1px solid rgba(181,148,73,.52)!important;
-  border-radius:14px!important;
-  background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,.24))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 7px 20px rgba(62,7,14,.09),0 1px 3px rgba(181,148,73,.12)!important;
-  -webkit-backdrop-filter:blur(14px) saturate(145%)!important;
-  backdrop-filter:blur(14px) saturate(145%)!important;
-  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease!important;
-}
-button:hover,
-input[type="button"]:hover,
-input[type="submit"]:hover,
-input[type="reset"]:hover,
-a[role="button"]:hover{
-  transform:translateY(-2px);
-  border-color:rgba(181,148,73,.82)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 11px 26px rgba(62,7,14,.13),0 0 0 3px rgba(181,148,73,.10)!important;
-  filter:saturate(1.08);
-}
-button:active,
-input[type="button"]:active,
-input[type="submit"]:active,
-input[type="reset"]:active,
-a[role="button"]:active{transform:translateY(0) scale(.985)}
-button:focus-visible,
-input[type="button"]:focus-visible,
-input[type="submit"]:focus-visible,
-input[type="reset"]:focus-visible,
-a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){button,input[type="button"],input[type="submit"],input[type="reset"],a[role="button"]{transition:none!important}}
-
-/* Preserve contrast on primary burgundy administration actions */
-#login-panel button,
-#dashboard button,
-header button{
-  background:linear-gradient(135deg,rgba(93,13,24,.88),rgba(62,7,14,.78))!important;
-  color:#fff!important;
-  border-color:rgba(226,202,139,.72)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 22px rgba(62,7,14,.18)!important;
-}
-
-
-/* LINA Admin Typography — matched to the homepage */
-html,body{font-family:'Cairo','Amiri',sans-serif!important}
-body,button,input,select,textarea,table,th,td,a,label,small,strong,span,p,li,div{font-family:'Cairo','Amiri',sans-serif}
-h1,h2,h3,h4,h5,h6{font-family:'Cairo','Amiri',sans-serif!important;font-weight:800!important;letter-spacing:-.35px;line-height:1.55}
-button,a{font-weight:700}
-p,label,td,th{line-height:1.8}
-input,select,textarea{font-size:15px!important;font-weight:500}
-#dashboard .grid strong{font-weight:800!important}
-
-
-/* ===== LINA Professional Admin Dashboard ===== */
-:root{
- --lina-wine:#4b101f;--lina-wine-2:#6a2036;--lina-gold:#b8944d;
- --lina-gold-soft:#ead9b2;--lina-ink:#291b1d;--lina-muted:#817276;
- --lina-surface:rgba(255,253,249,.91);--lina-stroke:rgba(184,148,77,.24);
-}
 html{scroll-behavior:smooth}
-body{
- font-family:'Cairo','Amiri',sans-serif!important;
- color:var(--lina-ink)!important;
- background-image:
-  linear-gradient(135deg,rgba(253,248,240,.91),rgba(253,248,240,.82)),
-  url('482214325_1015131987342880_3628823189970929011_n.jpg')!important;
- background-size:cover!important;background-position:center!important;background-attachment:fixed!important;
-}
-body:before{opacity:.07!important}
-header{
- background:linear-gradient(112deg,rgba(49,8,20,.97),rgba(91,22,43,.94) 58%,rgba(61,12,27,.97))!important;
- border-bottom:1px solid rgba(234,217,178,.5)!important;
- box-shadow:0 14px 38px rgba(49,8,20,.20)!important;
- color:#fff!important;
-}
-header p,header h1{color:#fff!important}
-header p:first-child{color:#e6cb91!important;font-family:'Cormorant Garamond','Cairo',serif!important;font-size:.78rem;letter-spacing:.2em!important}
-header h1{font-size:clamp(1.25rem,2.5vw,1.85rem)!important;font-weight:900!important}
-header .max-w-6xl{max-width:1280px!important;padding-top:1.35rem!important;padding-bottom:1.35rem!important}
-main{max-width:1280px!important;padding-top:2.1rem!important;gap:1.5rem!important}
-#login-panel{
- max-width:460px!important;margin-top:5vh!important;padding:2.3rem!important;
- background:rgba(255,253,249,.94)!important;border:1px solid var(--lina-stroke)!important;
- border-radius:26px!important;box-shadow:0 24px 70px rgba(49,8,20,.15),inset 0 1px 0 #fff!important;
-}
-#login-panel h2{font-size:1.5rem!important;font-weight:900!important}
-#login-panel label{display:block;font-weight:700;color:#624d52}
-#login-panel input{min-height:48px;padding:.8rem 1rem!important;margin-top:.45rem!important}
-#login-panel button{min-height:48px;font-size:.95rem!important}
-#dashboard{gap:1.35rem!important}
-#dashboard>div:first-child{
- padding:1.15rem 1.35rem!important;border:1px solid var(--lina-stroke)!important;
- border-radius:20px!important;background:rgba(255,253,249,.91)!important;
- box-shadow:0 10px 30px rgba(49,8,20,.07)!important;
-}
-#dashboard>div:first-child h2{font-size:1.35rem!important;font-weight:900!important}
-#dashboard>div:first-child p{color:var(--lina-muted)!important}
-#dashboard .grid{gap:1rem!important}
-#dashboard .grid>div{
- min-height:112px!important;padding:1.35rem!important;
- border:1px solid var(--lina-stroke)!important;border-radius:21px!important;
- background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,250,240,.88))!important;
- box-shadow:0 12px 28px rgba(49,8,20,.065),inset 0 1px 0 #fff!important;
- transition:transform .22s ease,box-shadow .22s ease!important;
-}
-#dashboard .grid>div:hover{transform:translateY(-3px);box-shadow:0 18px 34px rgba(49,8,20,.10)!important}
-#dashboard .grid strong{display:block;font-size:2rem!important;font-weight:900!important;color:var(--lina-wine)!important;line-height:1.25!important;margin-bottom:.35rem}
-#dashboard .grid p{font-weight:700!important;color:var(--lina-muted)!important}
-#dashboard>div.bg-white,#dashboard>section{
- border:1px solid var(--lina-stroke)!important;border-radius:23px!important;
- background:rgba(255,253,249,.94)!important;
- box-shadow:0 14px 36px rgba(49,8,20,.075),inset 0 1px 0 #fff!important;
- padding:1.35rem!important;
-}
-#dashboard h2{font-size:1.2rem!important;font-weight:900!important}
-#dashboard input[type="search"]{min-height:46px;padding:.75rem 1rem!important;background:#fff!important;border:1px solid rgba(75,16,31,.15)!important}
-#dashboard table{border-collapse:separate!important;border-spacing:0!important}
-#dashboard table thead{background:linear-gradient(90deg,#f3e8d1,#fbf6ec)!important}
-#dashboard table thead th{padding:1rem .9rem!important;color:var(--lina-wine)!important;font-size:.78rem!important;font-weight:900!important;border-bottom:1px solid rgba(184,148,77,.28)!important}
-#dashboard table tbody td{padding:.9rem!important;font-size:.78rem!important;color:#4d3e41!important;border-bottom:1px solid rgba(75,16,31,.065)!important}
-#dashboard table tbody tr:last-child td{border-bottom:0!important}
-#dashboard table tbody tr:hover{background:rgba(234,217,178,.19)!important}
-#status,#visitors-status{padding:.8rem 1rem!important;border-radius:13px!important;background:rgba(246,239,225,.75)!important;border:1px solid rgba(184,148,77,.20)!important;color:#705e5e!important;font-weight:600}
-#dashboard button{
- border-radius:13px!important;font-weight:800!important;min-height:40px;
-}
-#dashboard button[onclick*="export"]{background:linear-gradient(135deg,#c6a35d,#a78037)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65)!important}
-#dashboard button[onclick*="load"],#dashboard button[onclick*="render"]{background:linear-gradient(135deg,#6a2036,#421020)!important;color:#fff!important}
-header a,header button{border-color:rgba(234,217,178,.58)!important;color:#fff!important;background:rgba(255,255,255,.10)!important}
-header a:hover,header button:hover{background:rgba(255,255,255,.19)!important}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid rgba(184,148,77,.45)!important;outline-offset:3px}
-@media(max-width:760px){
- main{padding-left:.85rem!important;padding-right:.85rem!important;padding-top:1rem!important}
- #dashboard>div:first-child{align-items:stretch!important}
- #dashboard>div:first-child button{width:100%}
- #dashboard>section,#dashboard>div.bg-white{padding:1rem!important}
- #dashboard .grid>div{min-height:96px!important;padding:1rem!important}
- #dashboard .grid strong{font-size:1.65rem!important}
- header .max-w-6xl{gap:1rem!important}
- header .flex.gap-2{width:100%}
- header .flex.gap-2>*{flex:1;text-align:center}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#dashboard .grid>div{transition:none!important}}
-
-
-/* Dashboard layout refresh — preserve the existing burgundy, gold and cream palette */
-#dashboard{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.15rem!important;align-items:start}
-#dashboard>div:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.35rem 1.55rem!important;border-radius:24px!important}
-#dashboard>div:first-child h2{font-size:1.45rem!important;letter-spacing:-.4px}
-#dashboard>div:nth-child(2){grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1rem!important}
-#dashboard>div:nth-child(2)>div{min-height:132px!important;display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:1.4rem 1.5rem!important;border-radius:22px!important;position:relative;overflow:hidden}
-#dashboard>div:nth-child(2)>div:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--lina-gold,#b8944d);opacity:.85}
-#dashboard>div:nth-child(2)>div strong{font-size:2.25rem!important}
-#dashboard>div:nth-child(3){grid-column:1/-1;min-width:0}
-#dashboard>section{grid-column:1/-1;min-width:0}
-#dashboard>div:nth-child(3)>div:first-child{align-items:center}
-#dashboard>div:nth-child(3) table th,#dashboard>div:nth-child(3) table td{padding:1rem .9rem!important}
-#dashboard>section>div:nth-of-type(2)>div{min-height:108px;display:flex;flex-direction:column;justify-content:center;gap:.4rem}
-#dashboard>section>div:nth-of-type(2) strong{font-size:1.8rem!important}
-#dashboard .overflow-x-auto{border:1px solid rgba(184,148,77,.18);border-radius:15px}
-#dashboard table{width:100%}
-#dashboard .grid>div{transition:transform .2s ease,box-shadow .2s ease}
-#dashboard .grid>div:hover{transform:translateY(-3px)}
-@media(min-width:900px){
- #dashboard>div:nth-child(3){padding:1.6rem!important}
- #dashboard>section{padding:1.6rem!important}
- #dashboard>section>div:nth-of-type(2){grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media(max-width:700px){
- #dashboard{gap:.85rem!important}
- #dashboard>div:first-child{align-items:stretch;flex-direction:column;padding:1.1rem!important}
- #dashboard>div:first-child button{width:100%}
- #dashboard>div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.7rem!important}
- #dashboard>div:nth-child(2)>div{min-height:104px!important;padding:1rem!important}
- #dashboard>div:nth-child(2)>div strong{font-size:1.75rem!important}
- #dashboard>section>div:nth-of-type(2){grid-template-columns:repeat(2,minmax(0,1fr))!important}
- #dashboard>div:nth-child(3),#dashboard>section{padding:1rem!important}
-}
-
+body{margin:0;font-family:'Cairo','Amiri',sans-serif;color:var(--ink);background:linear-gradient(115deg,rgba(251,246,236,.82),rgba(251,246,236,.74)),url('482214325_1015131987342880_3628823189970929011_n.jpg') center/cover fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 8%,rgba(216,181,109,.16),transparent 28%),radial-gradient(circle at 88% 90%,rgba(100,31,52,.10),transparent 30%);z-index:-1}
+button,a,input{font:inherit}
+button,a{ -webkit-tap-highlight-color:transparent}
+.topbar{height:88px;margin:18px 22px 0;padding:12px 24px;border:1px solid rgba(255,255,255,.82);border-radius:22px;background:rgba(255,250,242,.72);backdrop-filter:blur(22px);box-shadow:0 12px 34px rgba(66,19,35,.10);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand-mini{display:flex;align-items:center;gap:13px}.brand-mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,var(--wine),var(--wine-deep));color:#f5d995;display:grid;place-items:center;font-size:24px;box-shadow:0 7px 18px #641f3438;border:1px solid #e4c47d}
+.topbar h1{font-size:18px;font-weight:900;color:var(--wine);margin:0}.topbar p{font-size:11px;color:var(--muted);margin:1px 0 0}
+.top-actions{display:flex;align-items:center;gap:10px}.top-link{padding:9px 15px;border-radius:13px;text-decoration:none;color:var(--wine);font-size:12px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.48);backdrop-filter:blur(12px);transition:.2s}
+.top-link:hover{transform:translateY(-2px);box-shadow:0 8px 20px #641f3420}
+.page-shell{max-width:1600px;margin:22px auto 0;padding:0 22px 28px}
+#login-panel{max-width:460px;margin:7vh auto;padding:32px;background:rgba(255,251,245,.88);border:1px solid var(--line);border-radius:26px;box-shadow:0 22px 60px #42132320;backdrop-filter:blur(22px)}
+#login-panel h2{font-size:24px;font-weight:900;color:var(--wine);margin:0 0 5px}
+#login-panel label{display:block;font-size:13px;font-weight:800;color:#614c52;margin-top:15px}
+#login-panel input{display:block;width:100%;padding:13px 15px;margin-top:7px;border:1px solid #641f3428;border-radius:13px;background:#fffdf9;outline:none}
+#login-panel input:focus,#dashboard input:focus{border-color:var(--gold-dark);box-shadow:0 0 0 4px #d8b56d25}
+#login-panel button{width:100%;margin-top:20px;padding:13px;border:1px solid #f0d89e;border-radius:14px;background:linear-gradient(135deg,var(--wine-soft),var(--wine-deep));color:white;font-weight:900;box-shadow:0 9px 22px #42132330;cursor:pointer}
+#dashboard{display:grid!important;grid-template-columns:258px minmax(0,1fr);gap:22px;align-items:start}
+#dashboard.hidden{display:none!important}
+.sidebar{position:sticky;top:18px;min-height:calc(100vh - 150px);padding:24px 17px 20px;border-radius:27px;background:linear-gradient(165deg,#681e35 0%,#4b1024 58%,#390b1c 100%);border:1px solid #e2c17b99;box-shadow:0 18px 42px #42132335;color:#fff;overflow:hidden}
+.sidebar:after{content:"";position:absolute;width:220px;height:220px;bottom:-110px;right:-65px;border-radius:50%;background:radial-gradient(circle,#d8b56d25,transparent 68%);pointer-events:none}
+.side-brand{text-align:center;padding:5px 4px 22px;border-bottom:1px solid #e4c47d55;margin-bottom:18px}
+.side-logo{width:72px;height:72px;margin:0 auto 10px;border-radius:24px;display:grid;place-items:center;color:#f1d58e;font-size:38px;border:1px solid #e8cb8b88;background:linear-gradient(145deg,#ffffff18,#ffffff06);box-shadow:inset 0 1px #ffffff35,0 8px 24px #21061044}
+.side-brand h2{font-size:21px;font-weight:900;color:#f6dfa7;margin:0}.side-brand p{font-family:'Cormorant Garamond',serif;font-size:19px;font-style:italic;color:#f1d58e;margin:0}
+.side-label{font-size:10px;letter-spacing:1px;color:#e5c98b99;font-weight:800;padding:5px 12px 9px}
+.side-nav{display:grid;gap:8px;position:relative;z-index:1}
+.side-nav a,.side-nav button{width:100%;display:flex;align-items:center;gap:12px;text-decoration:none;text-align:right;padding:12px 13px;border-radius:14px;color:#fff;font-size:13px;font-weight:800;background:transparent;border:1px solid transparent;cursor:pointer;transition:.22s}
+.side-nav a span:first-child,.side-nav button span:first-child{width:25px;text-align:center;font-size:19px;color:#f0d48e}
+.side-nav a:hover,.side-nav button:hover{background:#ffffff13;border-color:#e4c47d66;transform:translateX(-3px)}
+.side-nav a.active{color:#4b1024;background:linear-gradient(120deg,#f4d994,#c89c4c);border:1px solid #fff0c4;box-shadow:0 8px 20px #21061040}
+.side-nav a.active span:first-child{color:#641f34}
+.side-note{position:relative;z-index:1;text-align:center;color:#e8cd91;font-size:12px;line-height:2;margin-top:30px;padding-top:16px;border-top:1px solid #e4c47d44}
+.workspace{min-width:0}
+.welcome-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 23px;border-radius:22px;background:rgba(255,251,245,.76);border:1px solid #ffffffd9;box-shadow:0 12px 30px #42132312;backdrop-filter:blur(18px);margin-bottom:17px}
+.welcome-panel h2{font-size:21px;font-weight:900;color:var(--wine);margin:0}.welcome-panel p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.welcome-date{white-space:nowrap;padding:9px 14px;border-radius:13px;border:1px solid var(--line);background:#fff9efb8;color:var(--wine);font-size:12px;font-weight:800}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat-card{position:relative;isolation:isolate;overflow:hidden;min-height:142px;padding:18px 19px;border-radius:22px;border:1px solid #fff9;background:linear-gradient(140deg,rgba(255,255,255,.74),rgba(255,251,244,.48));backdrop-filter:blur(20px);box-shadow:0 12px 28px #42132313,inset 0 1px #ffffffd9;display:flex;flex-direction:column;justify-content:space-between}
+.stat-card:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 100% 0%,#ffffff70,transparent 58%)}
+.stat-card:after{content:"";position:absolute;left:-30px;bottom:-62px;width:150px;height:105px;border-radius:50%;border:1px solid #ffffff55;box-shadow:0 -8px 0 -7px #ffffff55,0 -17px 0 -16px #ffffff45}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-icon{width:45px;height:45px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:#ffffff30;border:1px solid #ffffff70;box-shadow:inset 0 1px #ffffff80}
+.stat-card strong{font-size:31px;line-height:1.1;font-weight:900;color:var(--wine)}.stat-card p{font-size:12px;font-weight:800;color:#624e52;margin:6px 0 0}
+.stat-card.wine{background:linear-gradient(135deg,#812c4b,#4b1027);color:white}.stat-card.wine strong,.stat-card.wine p{color:white}.stat-card.wine .stat-icon{color:#ffe7ac}
+.stat-card.gold{background:linear-gradient(135deg,#e7c16d,#b78632)}.stat-card.gold strong,.stat-card.gold p{color:#fff}.stat-card.gold .stat-icon{color:#fff}
+.stat-card.rose{background:linear-gradient(135deg,#9b3048,#68162f)}.stat-card.rose strong,.stat-card.rose p{color:#fff}.stat-card.rose .stat-icon{color:#ffe2a2}
+.content-card{min-width:0;margin-bottom:18px;padding:0;border:1px solid #fff9;border-radius:23px;background:rgba(255,251,246,.82);box-shadow:0 14px 34px #42132314,inset 0 1px #ffffffd9;backdrop-filter:blur(18px);overflow:hidden}
+.card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;background:linear-gradient(105deg,#6a1d35,#4b1024);color:white;border-bottom:1px solid #d8b56d88}
+.card-heading h3{font-size:16px;font-weight:900;margin:0}.card-heading p{font-size:10px;color:#f4dfb0;margin:3px 0 0}
+.card-body{padding:18px 20px}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#dashboard input[type=search]{flex:1;min-width:220px;padding:11px 14px;border:1px solid #641f3428;border-radius:13px;background:#fffdf9;outline:none;font-size:12px}
+.glass-btn{position:relative;overflow:hidden;padding:10px 16px;border:1px solid #ffffffa8!important;border-radius:13px!important;background:linear-gradient(135deg,#ffffffb8,#ffffff42)!important;color:var(--wine)!important;font-size:11px;font-weight:900;box-shadow:inset 0 1px #fff,0 7px 17px #42132313!important;backdrop-filter:blur(15px);cursor:pointer;transition:.22s}
+.glass-btn:before{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,#ffffffa8,transparent);transition:.55s}
+.glass-btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px #fff,0 11px 23px #42132320,0 0 0 3px #d8b56d25!important}
+.glass-btn:hover:before{left:130%}
+.glass-btn.primary{background:linear-gradient(135deg,#812c49,#4b1024)!important;color:white!important;border-color:#e4c47d!important}
+.glass-btn.gold-btn{background:linear-gradient(135deg,#e7c16d,#b78632)!important;color:#fff!important}
+#status,#visitors-status{padding:10px 13px;border-radius:12px;background:#f8f0e3;border:1px solid #d8b56d45;color:#78676a;font-size:11px;margin-bottom:12px}
+.table-wrap{width:100%;overflow-x:auto;border:1px solid #641f3415;border-radius:15px;background:#ffffff75}
+#dashboard table{width:100%;border-collapse:separate;border-spacing:0;min-width:700px;text-align:right;font-size:11px}
+#dashboard table thead{background:linear-gradient(90deg,#f1e3c7,#fff8eb);color:var(--wine)}
+#dashboard table th{padding:13px 12px;font-weight:900;white-space:nowrap;border-bottom:1px solid #d8b56d55}
+#dashboard table td{padding:12px;border-bottom:1px solid #641f340e;color:#514247;white-space:nowrap}
+#dashboard table tbody tr:last-child td{border-bottom:0}
+#dashboard table tbody tr:hover{background:#f5ead5a6}
+.visitor-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:15px}
+.visitor-stat{padding:14px;border-radius:16px;background:linear-gradient(145deg,#fffdf9d9,#f7eddfbd);border:1px solid var(--line);box-shadow:inset 0 1px #fff}
+.visitor-stat strong{display:block;font-size:23px;font-weight:900;color:var(--wine)}.visitor-stat span{font-size:10px;color:var(--muted);font-weight:800}
+.footer-note{text-align:center;color:#8a777a;font-size:10px;padding:8px 0 18px}
+#logout{background:linear-gradient(120deg,#ffffff20,#ffffff0a)!important;border-color:#e4c47d55!important;color:#fff!important}
+@media(max-width:1100px){#dashboard{grid-template-columns:220px minmax(0,1fr);gap:15px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.topbar{height:auto;margin:10px 10px 0;padding:12px 14px;border-radius:17px}.topbar h1{font-size:15px}.top-actions{gap:6px}.top-link{font-size:10px;padding:8px 9px}.page-shell{padding:0 10px 20px;margin-top:12px}#dashboard{grid-template-columns:1fr!important;gap:13px}.sidebar{position:relative;top:auto;min-height:0;padding:14px;border-radius:20px}.side-brand{display:flex;align-items:center;text-align:right;gap:12px;padding:0 3px 12px;margin-bottom:10px}.side-logo{width:48px;height:48px;margin:0;border-radius:15px;font-size:25px;flex:none}.side-brand h2{font-size:16px}.side-brand p{font-size:15px}.side-label,.side-note{display:none}.side-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.side-nav a,.side-nav button{justify-content:center;flex-direction:column;gap:2px;text-align:center;padding:8px 4px;font-size:10px}.side-nav a span:first-child,.side-nav button span:first-child{font-size:17px}.welcome-panel{padding:14px 15px;border-radius:17px}.welcome-panel h2{font-size:16px}.welcome-date{font-size:10px;padding:7px}.stats-grid{gap:9px;margin-bottom:13px}.stat-card{min-height:112px;padding:12px;border-radius:17px}.stat-card strong{font-size:25px}.stat-card p{font-size:10px}.stat-icon{width:36px;height:36px;font-size:19px;border-radius:12px}.card-heading{padding:13px 15px}.card-heading h3{font-size:14px}.card-body{padding:13px}.visitor-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visitor-stat{padding:11px}.visitor-stat strong{font-size:20px}}
+@media(max-width:390px){.side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-panel{align-items:flex-start;flex-direction:column}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body class="min-h-screen">
-<header class="bg-gradient-to-l from-[#3b1422] via-[#6b2638] to-[#3b1422] text-white shadow-lg">
- <div class="max-w-6xl mx-auto px-4 py-5 flex flex-wrap items-center justify-between gap-3">
-  <div><p class="text-[#f4dfb0] text-xs">LINA • ADMINISTRATION</p><h1 class="text-xl md:text-2xl font-black mt-1">إدارة الزبائن المسجلين</h1><p class="text-xs text-white/70 mt-1">صفحة مستقلة وخاصة بإدارة قاعة لينا</p></div>
-  <div class="flex gap-2"><a href="admin-profile.html" class="rounded-lg border border-[#d8b56d]/60 px-3 py-2 text-xs">ملفي الشخصي</a><a href="index.html" class="rounded-lg border border-[#d8b56d]/60 px-3 py-2 text-xs">العودة للموقع</a><button id="logout" class="hidden rounded-lg bg-white/10 px-3 py-2 text-xs" onclick="logout()">تسجيل الخروج</button></div>
- </div>
+<body>
+<header class="topbar">
+ <div class="brand-mini"><div class="brand-mark">✦</div><div><h1>لوحة إدارة قاعة لينا</h1><p>إدارة احترافية لحسابات وزوار الموقع</p></div></div>
+ <div class="top-actions"><a class="top-link" href="admin-profile.html">ملفي الشخصي</a><a class="top-link" href="index.html">العودة للموقع</a></div>
 </header>
-<main class="max-w-6xl mx-auto px-4 py-6 space-y-5">
- <section id="login-panel" class="max-w-md mx-auto bg-white rounded-2xl border border-[#d8b56d]/50 shadow p-5 space-y-3">
-  <h2 class="font-black text-[#641f34]">دخول الإدارة</h2><p class="text-xs text-gray-500">سجّل الدخول بحساب الإدارة المعتمد في الموقع.</p>
-  <label class="block text-xs">البريد الإلكتروني<input id="email" type="email" autocomplete="username" class="mt-1 w-full border rounded-lg p-3 text-sm" dir="ltr"></label>
-  <label class="block text-xs">كلمة المرور<input id="password" type="password" autocomplete="current-password" class="mt-1 w-full border rounded-lg p-3 text-sm" dir="ltr"></label>
-  <button onclick="login()" class="w-full rounded-lg bg-[#641f34] text-white p-3 text-sm font-bold">دخول</button><p id="login-error" class="text-xs text-red-700"></p>
+<main class="page-shell">
+ <section id="login-panel">
+  <h2>مرحباً بعودتك</h2><p class="text-xs text-gray-500">سجّل الدخول بحساب الإدارة المعتمد للوصول إلى لوحة التحكم.</p>
+  <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" dir="ltr"></label>
+  <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
+  <button onclick="login()">دخول إلى لوحة الإدارة</button><p id="login-error" class="text-xs text-red-700 mt-3"></p>
  </section>
- <section id="dashboard" class="hidden space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black text-lg text-[#641f34]">دليل حسابات الزبائن</h2><p class="text-xs text-gray-500">هذه البيانات لا تظهر إلا لحساب يحمل صلاحية admin.</p></div><button onclick="loadCustomers()" class="rounded-lg bg-[#641f34] text-white px-4 py-2 text-xs font-bold">تحديث البيانات</button></div>
-  <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-   <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="total" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">إجمالي الحسابات</p></div>
-   <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="known" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">أجهزة معروفة</p></div>
-   <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4 col-span-2 md:col-span-1"><strong id="shown" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">نتائج البحث</p></div>
-  </div>
-  <div class="bg-white rounded-2xl border border-[#d8b56d]/40 p-4 space-y-3">
-   <div class="flex flex-wrap gap-2"><input id="search" oninput="renderRows()" type="search" placeholder="ابحث بالاسم أو البريد أو الهاتف أو الجهاز..." class="flex-1 min-w-48 border rounded-lg px-3 py-2 text-sm"><button onclick="exportCSV()" class="rounded-lg bg-[#d8b56d] text-white px-4 py-2 text-xs font-bold">تصدير CSV</button></div>
-   <div id="status" class="text-xs text-gray-500">جارٍ التحقق من صلاحيات الدخول...</div>
-   <div class="overflow-x-auto"><table class="w-full text-right text-xs min-w-[760px]"><thead class="bg-[#f7edda] text-[#641f34]"><tr><th class="p-3">الاسم الكامل</th><th class="p-3">البريد الإلكتروني</th><th class="p-3">الهاتف</th><th class="p-3">المدينة</th><th class="p-3">نوع الجهاز</th><th class="p-3">تاريخ التسجيل</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="p-5 text-center text-gray-500">لا توجد بيانات معروضة.</td></tr></tbody></table></div>
-  </div>
-  <section class="bg-white rounded-2xl border border-[#d8b56d]/40 p-4 space-y-4">
-   <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-black text-lg text-[#641f34]">إحصائيات زوار الموقع</h2><p class="text-xs text-gray-500">معرّف عشوائي للمتصفح + نوع الجهاز والنظام والمتصفح؛ لا نجمع الرقم التسلسلي أو IMEI أو MAC.</p></div><div class="flex gap-2"><button onclick="loadVisitors()" class="rounded-lg bg-[#641f34] text-white px-4 py-2 text-xs font-bold">تحديث الزوار</button><button onclick="exportVisitorsCSV()" class="rounded-lg bg-[#d8b56d] text-white px-4 py-2 text-xs font-bold">تصدير Excel (CSV)</button></div></div>
-   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-    <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="visitors-total" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">إجمالي المتصفحات</p></div>
-    <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="visitors-today" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">زوار اليوم</p></div>
-    <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="visitors-mobile" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">هواتف وأجهزة لوحية</p></div>
-    <div class="bg-white rounded-xl border border-[#d8b56d]/40 p-4"><strong id="visitors-desktop" class="text-2xl text-[#641f34]">—</strong><p class="text-xs text-gray-500">حواسيب</p></div>
+ <section id="dashboard" class="hidden">
+  <aside class="sidebar">
+   <div class="side-brand"><div class="side-logo">✿</div><div><h2>قاعة حفلات لينا</h2><p>Salle des Fêtes Lina</p></div></div>
+   <div class="side-label">القائمة الرئيسية</div>
+   <nav class="side-nav">
+    <a class="active" href="#dashboard-top"><span>⌂</span><span>لوحة الإدارة</span></a>
+    <a href="#customers"><span>▦</span><span>إدارة الزبائن</span></a>
+    <a href="#visitors"><span>♧</span><span>إدارة الزوار</span></a>
+    <a href="#visitor-summary"><span>▥</span><span>الإحصائيات</span></a>
+    <a href="admin-profile.html"><span>⚙</span><span>الملف الشخصي</span></a>
+    <button id="logout" class="hidden" onclick="logout()"><span>⇥</span><span>تسجيل الخروج</span></button>
+   </nav>
+   <div class="side-note">معاً نصنع أجمل اللحظات<br>✧ لأجمل المناسبات ✧</div>
+  </aside>
+  <div class="workspace">
+   <div id="dashboard-top" class="welcome-panel"><div><h2>مرحباً بك في لوحة الإدارة</h2><p>نظرة عامة على حسابات العملاء وحركة زوار الموقع.</p></div><div class="welcome-date" id="today-label">لوحة تحكم قاعة لينا</div></div>
+   <div class="stats-grid">
+    <div class="stat-card wine"><div class="stat-top"><span class="stat-icon">♧</span><strong id="total">—</strong></div><p>إجمالي حسابات الزبائن</p></div>
+    <div class="stat-card gold"><div class="stat-top"><span class="stat-icon">◉</span><strong id="known">—</strong></div><p>أجهزة معروفة</p></div>
+    <div class="stat-card rose"><div class="stat-top"><span class="stat-icon">▤</span><strong id="visitors-total">—</strong></div><p>إجمالي المتصفحات المسجلة</p></div>
+    <div class="stat-card"><div class="stat-top"><span class="stat-icon">✧</span><strong id="visitors-today">—</strong></div><p>زيارات اليوم</p></div>
    </div>
-   <div id="visitors-status" class="text-xs text-gray-500">اضغط تحديث الزوار لتحميل البيانات.</div>
-   <div class="overflow-x-auto"><table class="w-full text-right text-xs min-w-[850px]"><thead class="bg-[#f7edda] text-[#641f34]"><tr><th class="p-3">معرّف المتصفح</th><th class="p-3">نوع الجهاز</th><th class="p-3">نظام التشغيل</th><th class="p-3">المتصفح</th><th class="p-3">فئة الشاشة</th><th class="p-3">أول زيارة</th><th class="p-3">الموقع</th></tr></thead><tbody id="visitor-rows"><tr><td colspan="7" class="p-5 text-center text-gray-500">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
-   <p class="text-[10px] text-gray-500">الموقع الجغرافي غير مجمّع حالياً. لا يمكن للموقع معرفة الرقم التسلسلي الحقيقي للجهاز من المتصفح. المعرّف الظاهر عشوائي خاص بهذا المتصفح وقد يتغير عند مسح بياناته أو استخدام متصفح آخر.</p>
-  </section>
-  <p class="text-[10px] text-gray-500">ملاحظة: نوع الجهاز تصنيف عام للمتصفح/النظام وليس رقماً تسلسلياً أو تحديداً دقيقاً للطراز. قد تكون بيانات الأجهزة القديمة غير متوفرة.</p>
+   <section id="customers" class="content-card">
+    <div class="card-heading"><div><h3>إدارة حسابات الزبائن</h3><p>بيانات الحسابات المسجلة في الموقع</p></div><span>▣</span></div>
+    <div class="card-body">
+     <div class="toolbar"><input id="search" oninput="renderRows()" type="search" placeholder="ابحث بالاسم أو البريد أو الهاتف أو الجهاز..."><button onclick="loadCustomers()" class="glass-btn primary">↻ تحديث البيانات</button><button onclick="exportCSV()" class="glass-btn gold-btn">⇩ تصدير CSV</button></div>
+     <div class="flex justify-end text-xs text-gray-500 mb-2">نتائج البحث: <strong id="shown" class="mr-1 text-[#641f34]">—</strong></div>
+     <div id="status">جارٍ التحقق من صلاحيات الدخول...</div>
+     <div class="table-wrap"><table><thead><tr><th>الاسم الكامل</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>المدينة</th><th>نوع الجهاز</th><th>تاريخ التسجيل</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="text-center">لا توجد بيانات معروضة.</td></tr></tbody></table></div>
+    </div>
+   </section>
+   <section id="visitors" class="content-card">
+    <div class="card-heading"><div><h3>إحصائيات زوار الموقع</h3><p>ملخص الأجهزة والمتصفحات المسجلة</p></div><span>♧</span></div>
+    <div class="card-body">
+     <p class="text-xs text-gray-500 mb-3">معرّف عشوائي للمتصفح ونوع الجهاز والنظام والمتصفح؛ لا نجمع الرقم التسلسلي أو IMEI أو MAC.</p>
+     <div class="toolbar"><button onclick="loadVisitors()" class="glass-btn primary">↻ تحديث الزوار</button><button onclick="exportVisitorsCSV()" class="glass-btn gold-btn">⇩ تصدير Excel (CSV)</button></div>
+     <div id="visitor-summary" class="visitor-stats">
+      <div class="visitor-stat"><strong id="visitors-today-card">—</strong><span>زوار اليوم</span></div>
+      <div class="visitor-stat"><strong id="visitors-mobile">—</strong><span>هواتف وأجهزة لوحية</span></div>
+      <div class="visitor-stat"><strong id="visitors-desktop">—</strong><span>حواسيب</span></div>
+      <div class="visitor-stat"><strong id="visitor-count-secondary">—</strong><span>السجلات المحمّلة</span></div>
+     </div>
+     <div id="visitors-status">اضغط تحديث الزوار لتحميل البيانات.</div>
+     <div class="table-wrap"><table style="min-width:850px"><thead><tr><th>معرّف المتصفح</th><th>نوع الجهاز</th><th>نظام التشغيل</th><th>المتصفح</th><th>فئة الشاشة</th><th>أول زيارة</th><th>الموقع</th></tr></thead><tbody id="visitor-rows"><tr><td colspan="7" class="text-center">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
+     <p class="text-[10px] text-gray-500 mt-3">الموقع الجغرافي غير مجمّع حالياً. لا يمكن للموقع معرفة الرقم التسلسلي الحقيقي للجهاز من المتصفح. المعرّف الظاهر عشوائي خاص بهذا المتصفح وقد يتغير عند مسح بياناته أو استخدام متصفح آخر.</p>
+    </div>
+   </section>
+   <p class="footer-note">قاعة حفلات لينا © جميع الحقوق محفوظة</p>
+  </div>
  </section>
 </main>
 <script>
@@ -321,7 +195,7 @@ async function loadVisitors(){
  const mobile=visitors.filter(v=>/هاتف|iPhone|iPad|لوحي|Android/i.test(v.device_type||'')).length;
  const desktop=visitors.filter(v=>/حاسوب|Windows|Mac|Linux/i.test(v.device_type||'')).length;
  el('visitors-total').textContent=visitors.length.toLocaleString('ar-DZ');
- el('visitors-today').textContent=todayCount.toLocaleString('ar-DZ');
+ el('visitors-today').textContent=todayCount.toLocaleString('ar-DZ');\n el('visitors-today-card').textContent=todayCount.toLocaleString('ar-DZ');\n el('visitor-count-secondary').textContent=visitors.length.toLocaleString('ar-DZ');
  el('visitors-mobile').textContent=mobile.toLocaleString('ar-DZ');
  el('visitors-desktop').textContent=desktop.toLocaleString('ar-DZ');
  el('visitor-rows').innerHTML=visitors.length?visitors.map(v=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-mono" dir="ltr">'+esc(String(v.visitor_id||'').slice(0,8))+'…</td><td class="p-3">'+esc(v.device_type||'غير معروف')+'</td><td class="p-3">'+esc(v.operating_system||'غير معروف')+'</td><td class="p-3">'+esc(v.browser_name||'غير معروف')+'</td><td class="p-3">'+esc(v.screen_class||'غير متاح')+'</td><td class="p-3">'+esc(v.first_seen?new Date(v.first_seen).toLocaleString('ar-DZ'):'—')+'</td><td class="p-3">غير مجمّع</td></tr>').join(''):'<tr><td colspan="7" class="p-5 text-center text-gray-500">لا توجد زيارات مسجلة.</td></tr>';
