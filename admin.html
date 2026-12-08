@@ -196,7 +196,8 @@ async function loadVisitors(){
  const desktop=visitors.filter(v=>/حاسوب|Windows|Mac|Linux/i.test(v.device_type||'')).length;
  el('visitors-total').textContent=visitors.length.toLocaleString('ar-DZ');
  el('visitors-today').textContent=todayCount.toLocaleString('ar-DZ');
-  el('visitors-today-card').textContent=todayCount.toLocaleString('ar-DZ');\n el('visitor-count-secondary').textContent=visitors.length.toLocaleString('ar-DZ');
+  el('visitors-today-card').textContent=todayCount.toLocaleString('ar-DZ');
+ el('visitor-count-secondary').textContent=visitors.length.toLocaleString('ar-DZ');
  el('visitors-mobile').textContent=mobile.toLocaleString('ar-DZ');
  el('visitors-desktop').textContent=desktop.toLocaleString('ar-DZ');
  el('visitor-rows').innerHTML=visitors.length?visitors.map(v=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-mono" dir="ltr">'+esc(String(v.visitor_id||'').slice(0,8))+'…</td><td class="p-3">'+esc(v.device_type||'غير معروف')+'</td><td class="p-3">'+esc(v.operating_system||'غير معروف')+'</td><td class="p-3">'+esc(v.browser_name||'غير معروف')+'</td><td class="p-3">'+esc(v.screen_class||'غير متاح')+'</td><td class="p-3">'+esc(v.first_seen?new Date(v.first_seen).toLocaleString('ar-DZ'):'—')+'</td><td class="p-3">غير مجمّع</td></tr>').join(''):'<tr><td colspan="7" class="p-5 text-center text-gray-500">لا توجد زيارات مسجلة.</td></tr>';
@@ -205,13 +206,15 @@ async function loadVisitors(){
 function exportVisitorsCSV(){
  const header=['معرّف المتصفح','نوع الجهاز','نظام التشغيل','المتصفح','فئة الشاشة','أول زيارة','الموقع'];
  const lines=[header,...visitors.map(v=>[v.visitor_id,v.device_type,v.operating_system,v.browser_name,v.screen_class,v.first_seen,'غير مجمّع'])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
- const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const blob=new Blob(['\uFEFF'+lines.join('\r
+')],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='lina-visitors.csv';link.click();URL.revokeObjectURL(url);
 }
 function exportCSV(){
  const header=['الاسم الكامل','البريد الإلكتروني','الهاتف','المدينة','نوع الجهاز','تاريخ التسجيل'];
  const lines=[header,...customers.map(x=>[x.full_name,x.email,x.phone,x.city,x.device_type,x.registered_at])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
- const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ const blob=new Blob(['\uFEFF'+lines.join('\r
+')],{type:'text/csv;charset=utf-8;'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lina-customers.csv';a.click();URL.revokeObjectURL(a.href);
 }
 client.auth.onAuthStateChange(()=>{setTimeout(verifySession,0)});
