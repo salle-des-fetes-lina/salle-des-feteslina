@@ -122,6 +122,25 @@ button,a{ -webkit-tap-highlight-color:transparent}
     <div class="stat-card rose"><div class="stat-top"><span class="stat-icon">▤</span><strong id="visitors-total">—</strong></div><p>إجمالي المتصفحات المسجلة</p></div>
     <div class="stat-card"><div class="stat-top"><span class="stat-icon">✧</span><strong id="visitors-today">—</strong></div><p>زيارات اليوم</p></div>
    </div>
+   <section id="bookings-admin" class="content-card">
+    <div class="card-heading"><div><h3>إدارة الحجوزات</h3><p>جميع طلبات الحجز وتفاصيل الزبائن والمناسبة والمبالغ</p></div><span>▣</span></div>
+    <div class="card-body">
+     <div class="visitor-stats">
+      <div class="visitor-stat"><strong id="booking-total">—</strong><span>كل الحجوزات</span></div>
+      <div class="visitor-stat"><strong id="booking-pending">—</strong><span>قيد الانتظار</span></div>
+      <div class="visitor-stat"><strong id="booking-confirmed">—</strong><span>مؤكدة</span></div>
+      <div class="visitor-stat"><strong id="booking-cancelled">—</strong><span>ملغاة</span></div>
+     </div>
+     <div class="toolbar">
+      <input id="booking-search" type="search" oninput="renderAdminBookings()" placeholder="ابحث برقم الحجز أو اسم الزبون أو الهاتف...">
+      <select id="booking-filter" onchange="renderAdminBookings()" class="glass-btn"><option value="all">كل الحالات</option><option value="pending">قيد الانتظار</option><option value="confirmed">مؤكدة</option><option value="cancelled">ملغاة</option></select>
+      <button onclick="loadAdminBookings()" class="glass-btn primary">↻ تحديث الحجوزات</button>
+      <button onclick="exportAdminBookings()" class="glass-btn gold-btn">⇩ تصدير CSV</button>
+     </div>
+     <div id="bookings-status" class="status-line">جارٍ تحميل الحجوزات...</div>
+     <div id="admin-bookings-container" class="booking-admin-list"><p class="text-center text-xs text-gray-500 p-5">جارٍ تحميل الحجوزات...</p></div>
+    </div>
+   </section>
    <section id="customers" class="content-card">
     <div class="card-heading"><div><h3>إدارة حسابات الزبائن</h3><p>بيانات الحسابات المسجلة في الموقع</p></div><span>▣</span></div>
     <div class="card-body">
