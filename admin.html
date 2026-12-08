@@ -291,7 +291,7 @@ function renderAdminBookings(){
     '<div class="booking-detail"><span>السعر الإجمالي</span><strong>'+moneyDZD(b.total_amount)+'</strong></div>'+
     '<div class="booking-detail"><span>العربون</span><strong>'+moneyDZD(b.deposit_amount)+'</strong></div>'+
     '<div class="booking-detail"><span>المبلغ المتبقي</span><strong>'+rem+'</strong></div>'+
-    '<div class="booking-detail"><span>رقم حساب الزبون</span><strong dir="ltr">'+esc(b.user_id||'حجز دون حساب')+'</strong></div>'+
+    '<div class="booking-detail"><span>ارتباط الحجز</span><strong>'+esc(b.user_id?'مرتبط بحساب زبون':'حجز دون حساب')+'</strong></div>'+
    '</div>'+
    '<div class="booking-edit-grid">'+
     '<label>اسم الزبون<input id="bk-name-'+b.id+'" maxlength="120" value="'+esc(b.customer_name)+'"></label>'+
