@@ -3219,6 +3219,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     const { data, error } = await client.auth.signInWithPassword({ email, password });
                     if (error) throw error;
                     await hydrateLinaAuth(data.session, data.user);
+                    // Save/sync the profile after every successful login, including
+                    // accounts that were created while email confirmation was enabled.
+                    await pushProfileToSupabase();
                     showToast('مرحباً بك في قاعة لينا');
                 }
             } catch (error) {
@@ -3543,13 +3546,13 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 /Safari\//i.test(ua) && !/Chrome\//i.test(ua) ? 'Safari' : 'متصفح آخر';
             const screenWidth = Math.max(window.innerWidth || 0, window.screen?.width || 0);
             const screenClass = screenWidth < 600 ? 'هاتف' : screenWidth < 1024 ? 'لوحي/متوسط' : 'حاسوب/شاشة كبيرة';
-            const { error } = await client.from('site_visitors').upsert({
-                visitor_id: visitorId,
-                device_type: deviceType,
-                operating_system: operatingSystem,
-                browser_name: browserName,
-                screen_class: screenClass
-            }, { onConflict: 'visitor_id' });
+            const { error } = await client.rpc('record_lina_visitor', {
+                p_visitor_id: visitorId,
+                p_device_type: deviceType,
+                p_operating_system: operatingSystem,
+                p_browser_name: browserName,
+                p_screen_class: screenClass
+            });
             if (error) console.warn('LINA visitor tracking:', error.message);
         }
 
