@@ -194,7 +194,7 @@ document.title=(PAGE_TITLES[document.body.dataset.page]||'لوحة الإدار�
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function verifySession(){
  const {data:{session}}=await client.auth.getSession();
- if(!session){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('status').textContent='';return}
+ if(!session){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');if(el('status'))el('status').textContent='';return}
  if(session.user.app_metadata?.role!=='admin'){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('login-error').textContent='هذا الحساب لا يملك صلاحية الإدارة.';return}
  el('login-panel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');
  if(ADMIN_PAGE==='home'){await Promise.all([loadCustomers(),loadAdminBookings()]);}
