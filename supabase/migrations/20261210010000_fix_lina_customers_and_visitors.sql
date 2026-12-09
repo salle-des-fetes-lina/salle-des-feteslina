@@ -15,6 +15,12 @@ alter table public.site_visitors enable row level security;
 
 revoke all on table public.site_visitors from public, anon, authenticated;
 grant select on table public.site_visitors to authenticated;
+grant insert on table public.site_visitors to anon, authenticated;
+
+drop policy if exists "Public can record site visitors" on public.site_visitors;
+create policy "Public can record site visitors"
+on public.site_visitors for insert to anon, authenticated
+with check (visitor_id is not null);
 
 drop policy if exists "Admins can read site visitors" on public.site_visitors;
 create policy "Admins can read site visitors"
@@ -30,9 +36,9 @@ create or replace function public.record_lina_visitor(
 )
 returns void
 language plpgsql
-security definer
+security invoker
 set search_path = ''
-as $$
+as $
 begin
   if p_visitor_id is null then
     raise exception 'visitor_id is required';
@@ -47,11 +53,7 @@ begin
     left(coalesce(p_browser_name, 'غير معروف'), 80),
     left(coalesce(p_screen_class, 'غير متاح'), 40)
   )
-  on conflict (visitor_id) do update set
-    device_type = excluded.device_type,
-    operating_system = excluded.operating_system,
-    browser_name = excluded.browser_name,
-    screen_class = excluded.screen_class;
+  on conflict (visitor_id) do nothing;
 end;
 $$;
 
@@ -81,7 +83,8 @@ as $$
     u.created_at
   from auth.users as u
   left join public.profiles as p on p.user_id = u.id
-  where (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  where (select auth.uid()) is not null
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
   order by u.created_at desc;
 $$;
 
