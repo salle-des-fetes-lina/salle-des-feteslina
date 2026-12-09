@@ -38,7 +38,7 @@ returns void
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $lina$
 begin
   if p_visitor_id is null then
     raise exception 'visitor_id is required';
@@ -55,7 +55,7 @@ begin
   )
   on conflict (visitor_id) do nothing;
 end;
-$$;
+$lina$;
 
 revoke all on function public.record_lina_visitor(uuid, text, text, text, text) from public;
 grant execute on function public.record_lina_visitor(uuid, text, text, text, text) to anon, authenticated;
