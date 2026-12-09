@@ -85,9 +85,20 @@ button,a{ -webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.booking-detail-grid,.booking-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{height:auto;margin:10px 10px 0;padding:12px 14px;border-radius:17px}.topbar h1{font-size:15px}.top-actions{gap:6px}.top-link{font-size:10px;padding:8px 9px}.page-shell{padding:0 10px 20px;margin-top:12px}#dashboard{grid-template-columns:1fr!important;gap:13px}.sidebar{position:relative;top:auto;min-height:0;padding:14px;border-radius:20px}.side-brand{display:flex;align-items:center;text-align:right;gap:12px;padding:0 3px 12px;margin-bottom:10px}.side-logo{width:48px;height:48px;margin:0;border-radius:15px;font-size:25px;flex:none}.side-brand h2{font-size:16px}.side-brand p{font-size:15px}.side-label,.side-note{display:none}.side-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.side-nav a,.side-nav button{justify-content:center;flex-direction:column;gap:2px;text-align:center;padding:8px 4px;font-size:10px}.side-nav a span:first-child,.side-nav button span:first-child{font-size:17px}.welcome-panel{padding:14px 15px;border-radius:17px}.welcome-panel h2{font-size:16px}.welcome-date{font-size:10px;padding:7px}.stats-grid{gap:9px;margin-bottom:13px}.stat-card{min-height:112px;padding:12px;border-radius:17px}.stat-card strong{font-size:25px}.stat-card p{font-size:10px}.stat-icon{width:36px;height:36px;font-size:19px;border-radius:12px}.card-heading{padding:13px 15px}.card-heading h3{font-size:14px}.card-body{padding:13px}.visitor-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visitor-stat{padding:11px}.visitor-stat strong{font-size:20px}}
 @media(max-width:390px){.booking-detail-grid,.booking-edit-grid{grid-template-columns:1fr}.side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-panel{align-items:flex-start;flex-direction:column}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* صفحة مستقلة لكل قسم داخل لوحة الإدارة */
+body[data-page="home"] #bookings-admin,body[data-page="home"] #customers,body[data-page="home"] #visitors{display:none!important}
+body[data-page="bookings"] .welcome-panel,body[data-page="bookings"] .stats-grid,body[data-page="bookings"] #customers,body[data-page="bookings"] #visitors{display:none!important}
+body[data-page="customers"] .welcome-panel,body[data-page="customers"] .stats-grid,body[data-page="customers"] #bookings-admin,body[data-page="customers"] #visitors{display:none!important}
+body[data-page="visitors"] .welcome-panel,body[data-page="visitors"] .stats-grid,body[data-page="visitors"] #bookings-admin,body[data-page="visitors"] #customers{display:none!important}
+body[data-page="analytics"] .welcome-panel,body[data-page="analytics"] .stats-grid,body[data-page="analytics"] #bookings-admin,body[data-page="analytics"] #customers{display:none!important}
+body[data-page="analytics"] #visitors .toolbar,body[data-page="analytics"] #visitors .table-wrap,body[data-page="analytics"] #visitors .card-body>p{display:none!important}
+body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
+.side-nav a.active{color:#4b1024;background:linear-gradient(120deg,#f4d994,#c89c4c);border:1px solid #fff0c4;box-shadow:0 8px 20px #21061040}
+
 </style>
 </head>
-<body>
+<body data-page="home">
 <header class="topbar">
  <div class="brand-mini"><div class="brand-mark">✦</div><div><h1>لوحة إدارة قاعة لينا</h1><p>إدارة احترافية لحسابات وزوار الموقع</p></div></div>
  <div class="top-actions"><a class="top-link" href="admin-profile.html">ملفي الشخصي</a><a class="top-link" href="index.html">العودة للموقع</a></div>
@@ -104,11 +115,11 @@ button,a{ -webkit-tap-highlight-color:transparent}
    <div class="side-brand"><div class="side-logo">✿</div><div><h2>قاعة حفلات لينا</h2><p>Salle des Fêtes Lina</p></div></div>
    <div class="side-label">القائمة الرئيسية</div>
    <nav class="side-nav">
-    <a class="active" href="#dashboard-top"><span>⌂</span><span>لوحة الإدارة</span></a>
-    <a href="#bookings-admin"><span>▣</span><span>إدارة الحجوزات</span></a>
-     <a href="#customers"><span>▦</span><span>إدارة الزبائن</span></a>
-    <a href="#visitors"><span>♧</span><span>إدارة الزوار</span></a>
-    <a href="#visitor-summary"><span>▥</span><span>الإحصائيات</span></a>
+    <a data-page-link="home" href="admin.html?page=home"><span>⌂</span><span>الرئيسية</span></a>
+    <a data-page-link="bookings" href="admin.html?page=bookings"><span>▣</span><span>إدارة الحجوزات</span></a>
+    <a data-page-link="customers" href="admin.html?page=customers"><span>▦</span><span>إدارة الزبائن</span></a>
+    <a data-page-link="visitors" href="admin.html?page=visitors"><span>♧</span><span>إدارة الزوار</span></a>
+    <a data-page-link="analytics" href="admin.html?page=analytics"><span>▥</span><span>الإحصائيات</span></a>
     <a href="admin-profile.html"><span>⚙</span><span>الملف الشخصي</span></a>
     <button id="logout" class="hidden" onclick="logout()"><span>⇥</span><span>تسجيل الخروج</span></button>
    </nav>
@@ -175,12 +186,21 @@ const client=supabase.createClient('https://qxnsmeoyaryfhxggbfpk.supabase.co','s
 let customers=[];
 let visitors=[];
 function el(id){return document.getElementById(id)}
+const ADMIN_PAGE=new URLSearchParams(location.search).get('page')||'home';
+document.body.dataset.page=['home','bookings','customers','visitors','analytics'].includes(ADMIN_PAGE)?ADMIN_PAGE:'home';
+document.querySelectorAll('[data-page-link]').forEach(a=>a.classList.toggle('active',a.dataset.pageLink===document.body.dataset.page));
+const PAGE_TITLES={home:'الرئيسية',bookings:'إدارة الحجوزات',customers:'إدارة الزبائن',visitors:'إدارة الزوار',analytics:'الإحصائيات'};
+document.title=(PAGE_TITLES[document.body.dataset.page]||'لوحة الإدارة')+' | قاعة حفلات لينا';
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function verifySession(){
  const {data:{session}}=await client.auth.getSession();
  if(!session){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('status').textContent='';return}
  if(session.user.app_metadata?.role!=='admin'){el('login-panel').classList.remove('hidden');el('dashboard').classList.add('hidden');el('login-error').textContent='هذا الحساب لا يملك صلاحية الإدارة.';return}
- el('login-panel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');await Promise.all([loadCustomers(),loadAdminBookings()]);
+ el('login-panel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');
+ if(ADMIN_PAGE==='home'){await Promise.all([loadCustomers(),loadAdminBookings()]);}
+ else if(ADMIN_PAGE==='bookings'){await loadAdminBookings();}
+ else if(ADMIN_PAGE==='customers'){await loadCustomers();}
+ else if(ADMIN_PAGE==='visitors'||ADMIN_PAGE==='analytics'){await loadVisitors();}
 }
 async function login(){
  el('login-error').textContent='';
