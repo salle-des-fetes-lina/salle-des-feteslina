@@ -3559,13 +3559,25 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 showToast('تعذر الاتصال بخدمة الحسابات حالياً؛ يمكنك تصفح الموقع وإعادة المحاولة عند الحجز');
                 return;
             }
-            const { data: { session } } = await client.auth.getSession();
-            if (session?.user) {
-                await hydrateLinaAuth(session, session.user);
+
+            // سجّل مستمع المصادقة قبل قراءة الجلسة لتجنّب فقدان حدث العودة من Google.
+            if (window._linaAuthSubscription) {
+                try { window._linaAuthSubscription.unsubscribe(); } catch (_) {}
+                window._linaAuthSubscription = null;
             }
-            client.auth.onAuthStateChange((event, session) => {
+            const { data: authListener } = client.auth.onAuthStateChange((event, session) => {
                 if (session?.user) {
-                    setTimeout(() => hydrateLinaAuth(session, session.user), 0);
+                    // حدّث الواجهة فوراً، ثم أكمل مزامنة الملف والحجوزات خارج callback.
+                    window.appState = window.appState || {};
+                    window.appState.authUser = session.user;
+                    window.appState.user = session.user.email || session.user.id;
+                    window.appState.isAdmin = session.user.app_metadata?.role === 'admin';
+                    try { syncAuthViews(); } catch (e) { console.warn('LINA auth view update:', e); }
+                    setTimeout(() => {
+                        hydrateLinaAuth(session, session.user).catch(e =>
+                            console.warn('LINA auth hydration:', e?.message || e)
+                        );
+                    }, 0);
                 } else if (event === 'SIGNED_OUT') {
                     if (window._linaRealtimeChannel) {
                         client.removeChannel(window._linaRealtimeChannel);
@@ -3578,6 +3590,22 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     syncAuthViews();
                 }
             });
+            window._linaAuthSubscription = authListener?.subscription || null;
+
+            try {
+                const { data, error } = await client.auth.getSession();
+                if (error) throw error;
+                if (data?.session?.user) {
+                    await hydrateLinaAuth(data.session, data.session.user);
+                } else {
+                    // تأكّد من إظهار واجهة الزائر عند عدم وجود جلسة محفوظة.
+                    window.appState.authUser = null;
+                    syncAuthViews();
+                }
+            } catch (error) {
+                console.warn('LINA auth session restore failed:', error?.message || error);
+                showToast('تعذر استعادة جلسة الدخول. حدّث الصفحة وحاول مرة أخرى.');
+            }
         }
 
         async function performLogout() {
