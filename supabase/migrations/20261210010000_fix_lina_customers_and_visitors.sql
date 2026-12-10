@@ -60,7 +60,9 @@ $lina$;
 revoke all on function public.record_lina_visitor(uuid, text, text, text, text) from public;
 grant execute on function public.record_lina_visitor(uuid, text, text, text, text) to anon, authenticated;
 
-create or replace function public.admin_list_lina_customers()
+drop function if exists public.admin_list_lina_customers();
+
+create function public.admin_list_lina_customers()
 returns table (
   full_name text,
   email text,
