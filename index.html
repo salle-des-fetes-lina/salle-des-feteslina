@@ -2378,9 +2378,10 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     </div>
                 </div>
 
-                <button id="auth-submit-btn" type="button" onclick="performLogin()" class="w-full py-2.5 rounded-xl bg-burgundy text-white text-xs font-extrabold hover:bg-burgundy-dark transition">
+                <button id="auth-submit-btn" type="button" onclick="window.performLogin()" class="w-full py-2.5 rounded-xl bg-burgundy text-white text-xs font-extrabold hover:bg-burgundy-dark transition">
                     تسجيل الدخول
                 </button>
+                <p id="auth-feedback" role="status" aria-live="polite" class="hidden rounded-lg border border-gold/40 bg-cream px-3 py-2 text-xs font-bold text-burgundy"></p>
 
                 <div class="flex items-center gap-3 py-1 text-[10px] text-espresso/50 font-bold">
                     <span class="h-px flex-1 bg-gold/30"></span>
@@ -3193,15 +3194,26 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         }
 
         async function performLogin() {
+            const feedback = document.getElementById('auth-feedback');
+            const setLoginFeedback = (message, isError = false) => {
+                if (feedback) {
+                    feedback.textContent = message || '';
+                    feedback.classList.toggle('hidden', !message);
+                    feedback.classList.toggle('text-red-700', !!isError);
+                    feedback.classList.toggle('text-burgundy', !isError);
+                }
+                if (message) showToast(message);
+            };
+            setLoginFeedback('جارٍ التحقق من بيانات الدخول...');
             const client = getSupabaseClient();
-            if (!client) { showToast('تعذر الاتصال بخدمة الحسابات حالياً'); return; }
+            if (!client) { setLoginFeedback('تعذر الاتصال بخدمة الحسابات. تحقق من الاتصال ثم أعد المحاولة.', true); return; }
             const email = (window.authMode === 'register'
                 ? document.getElementById('reg-email')?.value
                 : document.getElementById('login-username')?.value)?.trim().toLowerCase();
             const password = window.authMode === 'register'
                 ? document.getElementById('reg-password')?.value
                 : document.getElementById('login-password')?.value;
-            if (!email || !password) { showToast('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+            if (!email || !password) { setLoginFeedback('أدخل البريد الإلكتروني وكلمة المرور.', true); return; }
 
             const button = document.getElementById('auth-submit-btn');
             if (button) { button.disabled = true; button.textContent = 'يرجى الانتظار...'; }
@@ -3225,9 +3237,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     if (data.session && data.user) {
                         await hydrateLinaAuth(data.session, data.user);
                         await pushProfileToSupabase();
-                        showToast('تم إنشاء حسابك وتسجيل دخولك بنجاح');
+                        setLoginFeedback('تم إنشاء حسابك وتسجيل دخولك بنجاح.');
                     } else {
-                        showToast('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.');
+                        setLoginFeedback('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.');
                     }
                 } else {
                     const { data, error } = await client.auth.signInWithPassword({ email, password });
@@ -3236,7 +3248,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     // Save/sync the profile after every successful login, including
                     // accounts that were created while email confirmation was enabled.
                     await pushProfileToSupabase();
-                    showToast('مرحباً بك في قاعة لينا');
+                    setLoginFeedback('تم تسجيل الدخول بنجاح. مرحباً بك.');
                 }
             } catch (error) {
                 const authCode = String(error?.code || '');
@@ -3249,7 +3261,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 } else if (authCode === 'invalid_credentials' || authMessage.includes('invalid login credentials')) {
                     friendlyMessage = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
                 }
-                showToast(friendlyMessage);
+                setLoginFeedback(friendlyMessage, true);
             } finally {
                 if (button) {
                     button.disabled = false;
