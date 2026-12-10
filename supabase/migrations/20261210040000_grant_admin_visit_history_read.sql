@@ -1,0 +1,1 @@
+grant select on public.site_visit_events to authenticated;
