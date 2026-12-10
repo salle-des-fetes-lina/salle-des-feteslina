@@ -5139,5 +5139,38 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
 })();
 </script>
 
+
+<script>
+/* LINA_CLOSE_BUTTON_RECOVERY_V1: make the customer account close control reliable. */
+(function () {
+  function closeLinaAccountModal() {
+    var modal = document.getElementById('auth-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.removeAttribute('aria-modal');
+    document.body.style.overflow = '';
+  }
+  window.closeAuthModal = closeLinaAccountModal;
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    var button = target && target.closest
+      ? target.closest('#auth-modal button[onclick*="closeAuthModal"]')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    closeLinaAccountModal();
+  }, true);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') {
+      var modal = document.getElementById('auth-modal');
+      if (modal && !modal.classList.contains('hidden')) closeLinaAccountModal();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
