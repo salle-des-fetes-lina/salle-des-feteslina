@@ -2986,10 +2986,24 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
         function openAuthModal() {
             const modal = document.getElementById('auth-modal');
-            if (!modal) return;
-            syncAuthViews();
+            if (!modal) {
+                console.error('LINA auth: auth-modal element not found');
+                return;
+            }
+            // Show the dialog first so a profile-view rendering issue cannot
+            // prevent the login window from opening.
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            try {
+                if (window.appState) syncAuthViews();
+                else switchAuthMode('login');
+            } catch (error) {
+                console.error('LINA auth modal rendering:', error);
+                try { switchAuthMode('login'); } catch (fallbackError) {
+                    console.error('LINA auth fallback:', fallbackError);
+                }
+            }
         }
 
         function enforceLinaAuthentication() {
