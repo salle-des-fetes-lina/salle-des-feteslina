@@ -2611,7 +2611,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
             if (!window._supabaseClient || window._supabaseClientUrl !== url || window._supabaseClientKey !== key) {
                 try {
-                    window._supabaseClient = window.supabase.createClient(url, key);
+                    window._supabaseClient = window.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } });
                     window._supabaseClientUrl = url;
                     window._supabaseClientKey = key;
                 } catch (e) {
@@ -3128,7 +3128,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 profileView?.classList.remove('hidden');
                 const label = window.appState.profileData?.fullName || window.appState.authUser.email || 'حسابي';
                 if (usernameEl) usernameEl.textContent = label;
-                if (authBtn) authBtn.textContent = 'حسابي';
+                document.querySelectorAll('#auth-open-btn').forEach(el => { el.textContent = 'حسابي'; });
                 const fullProfileLink = document.getElementById('full-profile-link');
                 if (fullProfileLink) { fullProfileLink.href = window.appState.isAdmin ? 'admin-profile.html' : 'profile.html'; fullProfileLink.textContent = window.appState.isAdmin ? 'فتح الملف الشخصي للإدارة ←' : 'فتح صفحة ملفي الشخصي ←'; }
                 adminPanel?.classList.toggle('hidden', !window.appState.isAdmin);
@@ -3141,7 +3141,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 profileView?.classList.add('hidden');
                 adminPanel?.classList.add('hidden');
                 customerChat?.classList.add('hidden');
-                if (authBtn) authBtn.textContent = 'تسجيل الدخول';
+                document.querySelectorAll('#auth-open-btn').forEach(el => { el.textContent = 'تسجيل الدخول'; });
                 switchAuthMode(window.authMode || 'login');
             }
         }
@@ -3591,6 +3591,26 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 }
             });
             window._linaAuthSubscription = authListener?.subscription || null;
+
+            // استرجاع جلسة OAuth من رابط العودة إذا بقيت رموزها في عنوان الصفحة.
+            // بعض المتصفحات/إصدارات SDK قد لا تحفظ الجلسة تلقائياً بعد العودة من Google.
+            try {
+                const hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+                const accessToken = hashParams.get('access_token');
+                const refreshToken = hashParams.get('refresh_token');
+                if (accessToken && refreshToken) {
+                    const { data: restored, error: restoreError } = await client.auth.setSession({
+                        access_token: accessToken,
+                        refresh_token: refreshToken
+                    });
+                    if (restoreError) throw restoreError;
+                    if (restored?.session?.user) {
+                        window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+                    }
+                }
+            } catch (oauthRestoreError) {
+                console.warn('LINA OAuth URL session restore:', oauthRestoreError?.message || oauthRestoreError);
+            }
 
             try {
                 const { data, error } = await client.auth.getSession();
