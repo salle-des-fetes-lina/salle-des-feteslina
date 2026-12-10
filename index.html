@@ -4914,5 +4914,40 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
   }
 })();
 </script>
+
+<script>
+(function () {
+  // ضمان تشغيل زر Google حتى إذا تعطل معالج onclick الأصلي.
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('#google-login-btn') : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof window.signInWithGoogle !== 'function') {
+      var feedback = document.getElementById('auth-feedback');
+      if (feedback) {
+        feedback.textContent = 'تعذر تشغيل تسجيل الدخول عبر Google بسبب عدم تحميل وظيفة المصادقة. حدّث الصفحة وحاول مجدداً.';
+        feedback.classList.remove('hidden');
+        feedback.classList.add('text-red-700');
+      } else {
+        alert('تعذر تشغيل تسجيل الدخول عبر Google. أعد تحميل الصفحة وحاول مجدداً.');
+      }
+      return;
+    }
+    try {
+      window.signInWithGoogle();
+    } catch (error) {
+      console.error('LINA Google button handler:', error);
+      var feedback = document.getElementById('auth-feedback');
+      if (feedback) {
+        feedback.textContent = 'حدث خطأ أثناء تشغيل زر Google. أعد تحميل الصفحة وحاول مجدداً.';
+        feedback.classList.remove('hidden');
+        feedback.classList.add('text-red-700');
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
