@@ -3195,7 +3195,10 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 const client = getSupabaseClient();
                 if (!client) throw new Error('تعذر الاتصال بخدمة الحسابات. أعد تحميل الصفحة وحاول مجدداً.');
 
-                const redirectUrl = new URL(window.location.href);\n                redirectUrl.hash = '';\n                redirectUrl.searchParams.delete('auth');\n                const redirectTo = redirectUrl.href;
+                const redirectUrl = new URL(window.location.href);
+                redirectUrl.hash = '';
+                redirectUrl.searchParams.delete('auth');
+                const redirectTo = redirectUrl.href;
                 const { data, error } = await client.auth.signInWithOAuth({
                     provider: 'google',
                     options: { redirectTo, skipBrowserRedirect: false }
