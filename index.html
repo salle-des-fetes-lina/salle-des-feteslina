@@ -2992,25 +2992,15 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         function openAuthModal() {
             const modal = document.getElementById('auth-modal');
             if (!modal) {
-                console.error('LINA auth: auth-modal element not found');
+                console.error('LINA auth modal is missing');
                 return;
             }
-            // Show the dialog first so a profile-view rendering issue cannot
-            // prevent the login window from opening.
+            modal.style.removeProperty('display');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-            try {
-                if (window.appState) syncAuthViews();
-                else switchAuthMode('login');
-            } catch (error) {
-                console.error('LINA auth modal rendering:', error);
-                try { switchAuthMode('login'); } catch (fallbackError) {
-                    console.error('LINA auth fallback:', fallbackError);
-                }
-            }
+            modal.setAttribute('aria-modal', 'true');
+            modal.setAttribute('role', 'dialog');
         }
-
         function enforceLinaAuthentication() {
             document.body.style.overflow = 'hidden';
             const closeBtn = document.querySelector('#auth-modal button[onclick="closeAuthModal()"]');
@@ -5141,6 +5131,25 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
 
 
 <script>
+/* LINA_CLOSE_BUTTON_RECOVERY_V2: capture the exact close control before page handlers. */
+(function () {
+  document.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest
+      ? event.target.closest('#lina-auth-close-button')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    var modal = document.getElementById('auth-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    modal.removeAttribute('aria-modal');
+    modal.style.setProperty('display', 'none', 'important');
+    document.body.style.overflow = '';
+  }, true);
+})();
 /* LINA_CLOSE_BUTTON_RECOVERY_V1: make the customer account close control reliable. */
 (function () {
   function closeLinaAccountModal() {
