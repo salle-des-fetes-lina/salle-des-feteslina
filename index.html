@@ -3189,7 +3189,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 const client = getSupabaseClient();
                 if (!client) throw new Error('تعذر الاتصال بخدمة الحسابات. أعد تحميل الصفحة وحاول مجدداً.');
 
-                const redirectTo = new URL(window.location.pathname, window.location.origin).href;
+                const redirectUrl = new URL(window.location.href);\n                redirectUrl.hash = '';\n                redirectUrl.searchParams.delete('auth');\n                const redirectTo = redirectUrl.href;
                 const { data, error } = await client.auth.signInWithOAuth({
                     provider: 'google',
                     options: { redirectTo, skipBrowserRedirect: false }
@@ -3479,6 +3479,13 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 syncAuthViews();
             } catch (viewError) {
                 console.warn('LINA auth view refresh skipped:', viewError?.message || viewError);
+            }
+
+            // إذا بدأ تسجيل الدخول من صفحة حساب الزبون، أعده إليها بعد نجاح المصادقة.
+            const returnTo = new URLSearchParams(window.location.search).get('next');
+            if (returnTo === 'profile' && !/\/profile\.html$/i.test(window.location.pathname)) {
+                window.location.replace(new URL('profile.html', window.location.href).href);
+                return;
             }
 
             // جلب الملف الشخصي اختياري؛ لا نوقف تسجيل الدخول إذا تعذر.
