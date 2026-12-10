@@ -1622,11 +1622,15 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             box-shadow: 0 16px 30px -10px rgba(93, 13, 24, 0.14);
         }
         .reveal-card {
-            opacity: 0;
-            transform: translateY(22px);
+            opacity: 1;
+            transform: translateY(0);
             transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .reveal-card.is-visible {
+        html.js-ready .reveal-card {
+            opacity: 0;
+            transform: translateY(22px);
+        }
+        html.js-ready .reveal-card.is-visible {
             opacity: 1;
             transform: translateY(0);
         }
@@ -3559,25 +3563,51 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 showToast('تعذر الاتصال بخدمة الحسابات حالياً؛ يمكنك تصفح الموقع وإعادة المحاولة عند الحجز');
                 return;
             }
-            const { data: { session } } = await client.auth.getSession();
-            if (session?.user) {
-                await hydrateLinaAuth(session, session.user);
-            }
-            client.auth.onAuthStateChange((event, session) => {
-                if (session?.user) {
-                    setTimeout(() => hydrateLinaAuth(session, session.user), 0);
-                } else if (event === 'SIGNED_OUT') {
-                    if (window._linaRealtimeChannel) {
-                        client.removeChannel(window._linaRealtimeChannel);
-                        window._linaRealtimeChannel = null;
+
+            // سجّل مستمع تغيّر الجلسة قبل قراءة الجلسة الحالية حتى لا نفوّت
+            // جلسة OAuth التي تصل أثناء تحميل الصفحة بعد الرجوع من Google.
+            if (window._linaAuthClientRef !== client) {
+                try { window._linaAuthSubscription?.unsubscribe?.(); } catch (_) {}
+                const { data } = client.auth.onAuthStateChange((event, session) => {
+                    if (session?.user) {
+                        const userId = session.user.id;
+                        if (window._linaAuthHydratingUserId === userId) return;
+                        window._linaAuthHydratingUserId = userId;
+                        setTimeout(() => {
+                            Promise.resolve(hydrateLinaAuth(session, session.user)).catch((error) => {
+                                if (window._linaAuthHydratingUserId === userId) window._linaAuthHydratingUserId = null;
+                                console.error('LINA OAuth session restore:', error);
+                            });
+                        }, 0);
+                    } else if (event === 'SIGNED_OUT') {
+                        window._linaAuthHydratingUserId = null;
+                        if (window._linaRealtimeChannel) {
+                            client.removeChannel(window._linaRealtimeChannel);
+                            window._linaRealtimeChannel = null;
+                        }
+                        window.appState.authUser = null;
+                        window.appState.user = null;
+                        window.appState.isAdmin = false;
+                        window.appState.bookings = [];
+                        syncAuthViews();
                     }
-                    window.appState.authUser = null;
-                    window.appState.user = null;
-                    window.appState.isAdmin = false;
-                    window.appState.bookings = [];
-                    syncAuthViews();
+                });
+                window._linaAuthSubscription = data?.subscription || null;
+                window._linaAuthClientRef = client;
+            }
+
+            try {
+                const { data, error } = await client.auth.getSession();
+                if (error) throw error;
+                const session = data?.session;
+                if (session?.user && window._linaAuthHydratingUserId !== session.user.id) {
+                    window._linaAuthHydratingUserId = session.user.id;
+                    await hydrateLinaAuth(session, session.user);
                 }
-            });
+            } catch (error) {
+                console.error('LINA initial session restore:', error);
+                showToast('تعذر استعادة جلسة الدخول. أعد تحميل الصفحة وحاول مجدداً.');
+            }
         }
 
         async function performLogout() {
@@ -3697,7 +3727,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         async function getLinaDeviceDetails(ua) {
             let model = 'الطراز غير متاح';
             let manufacturer = 'غير معروف';
-            const androidMatch = ua.match(/Android[^;)]*;\\s*([^;)]+?)(?:\\s+Build\\/[^;)]+)?[;) ]/i);
+            const androidMatch = ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/[^;)]+)?[;) ]/i);
             if (/iPhone|iPod/i.test(ua)) {
                 model = 'iPhone (الطراز الدقيق غير متاح من Safari)';
                 manufacturer = 'Apple';
@@ -4902,7 +4932,11 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
             }, 60000);
             try { renderUserBookings(); } catch (e) {}
             try { renderUserActivity(); } catch (e) {}
-            try { initScrollAnimations(); } catch (e) {}
+            try { initScrollAnimations(); } catch (e) {
+                document.querySelectorAll('.reveal-card').forEach((card) => card.classList.add('is-visible'));
+            }
+            // لا نخفي الصور قبل تهيئة مراقب الظهور؛ وإذا تعطل JavaScript تبقى الصور ظاهرة.
+            document.documentElement.classList.add('js-ready');
             try { syncAllWithSupabase(false); } catch (e) {}
         });
     </script>
