@@ -3466,13 +3466,19 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 email: user.email || '',
                 city: user.user_metadata?.city || 'بئر توتة، الجزائر'
             };
-            syncAuthViews();
+            // أغلق نافذة الدخول أولاً حتى لا يمنع أي خطأ في عرض الملف الشخصي إتمام الدخول.
             const authModal = document.getElementById('auth-modal');
             if (authModal) {
                 authModal.classList.add('hidden');
                 authModal.classList.remove('flex');
+                authModal.setAttribute('aria-hidden', 'true');
             }
             document.body.style.overflow = '';
+            try {
+                syncAuthViews();
+            } catch (viewError) {
+                console.warn('LINA auth view refresh skipped:', viewError?.message || viewError);
+            }
 
             // جلب الملف الشخصي اختياري؛ لا نوقف تسجيل الدخول إذا تعذر.
             try {
