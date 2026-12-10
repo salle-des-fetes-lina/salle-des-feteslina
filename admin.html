@@ -173,7 +173,7 @@ body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
       <div class="visitor-stat"><strong id="visitor-count-secondary">—</strong><span>السجلات المحمّلة</span></div>
      </div>
      <div id="visitors-status">اضغط تحديث الزوار لتحميل البيانات.</div>
-     <div class="table-wrap"><table style="min-width:850px"><thead><tr><th>معرّف المتصفح</th><th>نوع الجهاز</th><th>نظام التشغيل</th><th>المتصفح</th><th>فئة الشاشة</th><th>أول زيارة</th><th>الموقع</th></tr></thead><tbody id="visitor-rows"><tr><td colspan="7" class="text-center">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
+     <div class="table-wrap"><table style="min-width:850px"><thead><tr><th>معرّف المتصفح</th><th>نوع الجهاز</th><th>الشركة</th><th>اسم/طراز الجهاز</th><th>نظام التشغيل</th><th>المتصفح</th><th>فئة الشاشة</th><th>أول زيارة</th><th>الموقع</th></tr></thead><tbody id="visitor-rows"><tr><td colspan="7" class="text-center">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
      <p class="text-[10px] text-gray-500 mt-3">الموقع الجغرافي غير مجمّع حالياً. لا يمكن للموقع معرفة الرقم التسلسلي الحقيقي للجهاز من المتصفح. المعرّف الظاهر عشوائي خاص بهذا المتصفح وقد يتغير عند مسح بياناته أو استخدام متصفح آخر.</p>
     </div>
    </section>
@@ -227,7 +227,7 @@ function renderRows(){
 }
 async function loadVisitors(){
  const status=el('visitors-status');if(status)status.textContent='جارٍ تحميل إحصائيات الزوار...';
- const {data,error}=await client.from('site_visitors').select('visitor_id,first_seen,device_type,operating_system,browser_name,screen_class').order('first_seen',{ascending:false}).limit(1000);
+ const {data,error}=await client.from('site_visitors').select('visitor_id,first_seen,device_type,manufacturer,device_model,operating_system,browser_name,screen_class').order('first_seen',{ascending:false}).limit(1000);
  if(error){if(status)status.textContent='تعذر تحميل الزوار: '+error.message;return}
  visitors=data||[];
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Algiers'}).format(new Date());
@@ -240,12 +240,12 @@ async function loadVisitors(){
  el('visitor-count-secondary').textContent=visitors.length.toLocaleString('ar-DZ');
  el('visitors-mobile').textContent=mobile.toLocaleString('ar-DZ');
  el('visitors-desktop').textContent=desktop.toLocaleString('ar-DZ');
- el('visitor-rows').innerHTML=visitors.length?visitors.map(v=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-mono" dir="ltr">'+esc(String(v.visitor_id||'').slice(0,8))+'…</td><td class="p-3">'+esc(v.device_type||'غير معروف')+'</td><td class="p-3">'+esc(v.operating_system||'غير معروف')+'</td><td class="p-3">'+esc(v.browser_name||'غير معروف')+'</td><td class="p-3">'+esc(v.screen_class||'غير متاح')+'</td><td class="p-3">'+esc(v.first_seen?new Date(v.first_seen).toLocaleString('ar-DZ'):'—')+'</td><td class="p-3">غير مجمّع</td></tr>').join(''):'<tr><td colspan="7" class="p-5 text-center text-gray-500">لا توجد زيارات مسجلة.</td></tr>';
+ el('visitor-rows').innerHTML=visitors.length?visitors.map(v=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-mono" dir="ltr">'+esc(String(v.visitor_id||'').slice(0,8))+'…</td><td class="p-3">'+esc(v.device_type||'غير معروف')+'</td><td class="p-3">'+esc(v.manufacturer||'غير معروف')+'</td><td class="p-3">'+esc(v.device_model||'الطراز غير متاح')+'</td><td class="p-3">'+esc(v.operating_system||'غير معروف')+'</td><td class="p-3">'+esc(v.browser_name||'غير معروف')+'</td><td class="p-3">'+esc(v.screen_class||'غير متاح')+'</td><td class="p-3">'+esc(v.first_seen?new Date(v.first_seen).toLocaleString('ar-DZ'):'—')+'</td><td class="p-3">غير مجمّع</td></tr>').join(''):'<tr><td colspan="9" class="p-5 text-center text-gray-500">لا توجد زيارات مسجلة.</td></tr>';
  if(status)status.textContent='تم تحميل '+visitors.length+' سجل (آخر 1000 سجل كحد أقصى).';
 }
 function exportVisitorsCSV(){
- const header=['معرّف المتصفح','نوع الجهاز','نظام التشغيل','المتصفح','فئة الشاشة','أول زيارة','الموقع'];
- const lines=[header,...visitors.map(v=>[v.visitor_id,v.device_type,v.operating_system,v.browser_name,v.screen_class,v.first_seen,'غير مجمّع'])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
+ const header=['معرّف المتصفح','نوع الجهاز','الشركة','اسم/طراز الجهاز','نظام التشغيل','المتصفح','فئة الشاشة','أول زيارة','الموقع'];
+ const lines=[header,...visitors.map(v=>[v.visitor_id,v.device_type,v.manufacturer,v.device_model,v.operating_system,v.browser_name,v.screen_class,v.first_seen,'غير مجمّع'])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
  const blob=new Blob(['\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='lina-visitors.csv';link.click();URL.revokeObjectURL(url);
 }
