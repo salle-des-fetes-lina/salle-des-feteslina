@@ -174,6 +174,10 @@ body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
      </div>
      <div id="visitors-status">اضغط تحديث الزوار لتحميل البيانات.</div>
      <div class="table-wrap"><table style="min-width:850px"><thead><tr><th>معرّف المتصفح</th><th>نوع الجهاز</th><th>الشركة</th><th>اسم/طراز الجهاز</th><th>نظام التشغيل</th><th>المتصفح</th><th>فئة الشاشة</th><th>أول زيارة</th><th>الموقع</th></tr></thead><tbody id="visitor-rows"><tr><td colspan="7" class="text-center">لم يتم تحميل البيانات بعد.</td></tr></tbody></table></div>
+     <div class="card-heading mt-6"><div><h3>سجل الزيارات والصفحات</h3><p>كل مرة يفتح فيها زائر صفحة من صفحات الموقع</p></div><span>◷</span></div>
+     <div class="toolbar"><button onclick="loadVisitEvents()" class="glass-btn primary">↻ تحديث سجل الزيارات</button><button onclick="exportVisitEventsCSV()" class="glass-btn gold-btn">⇩ تصدير سجل الزيارات</button></div>
+     <div id="visit-events-status" class="text-xs text-gray-500 mb-2">سيظهر هنا سجل الصفحات التي تمت زيارتها.</div>
+     <div class="table-wrap"><table style="min-width:760px"><thead><tr><th>الزائر</th><th>معرّف الجلسة</th><th>الصفحة</th><th>مصدر الإحالة (النطاق)</th><th>وقت الزيارة</th></tr></thead><tbody id="visit-events-rows"><tr><td colspan="5" class="p-5 text-center">لم يتم تحميل السجل بعد.</td></tr></tbody></table></div>
      <p class="text-[10px] text-gray-500 mt-3">الموقع الجغرافي غير مجمّع حالياً. لا يمكن للموقع معرفة الرقم التسلسلي الحقيقي للجهاز من المتصفح. المعرّف الظاهر عشوائي خاص بهذا المتصفح وقد يتغير عند مسح بياناته أو استخدام متصفح آخر.</p>
     </div>
    </section>
@@ -226,6 +230,7 @@ function renderRows(){
  el('rows').innerHTML=filtered.length?filtered.map(x=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-bold">'+esc(x.full_name||'—')+'</td><td class="p-3" dir="ltr">'+esc(x.email||'—')+'</td><td class="p-3" dir="ltr">'+esc(x.phone||'—')+'</td><td class="p-3">'+esc(x.city||'—')+'</td><td class="p-3">'+esc(x.device_type||'غير معروف')+'</td><td class="p-3">'+esc(x.registered_at?new Date(x.registered_at).toLocaleDateString('ar-DZ'):'—')+'</td></tr>').join(''):'<tr><td colspan="6" class="p-5 text-center text-gray-500">لا توجد نتائج مطابقة.</td></tr>';
 }
 async function loadVisitors(){
+ await loadVisitEvents();
  const status=el('visitors-status');if(status)status.textContent='جارٍ تحميل إحصائيات الزوار...';
  const {data,error}=await client.from('site_visitors').select('visitor_id,first_seen,device_type,manufacturer,device_model,operating_system,browser_name,screen_class').order('first_seen',{ascending:false}).limit(1000);
  if(error){if(status)status.textContent='تعذر تحميل الزوار: '+error.message;return}
@@ -242,6 +247,23 @@ async function loadVisitors(){
  el('visitors-desktop').textContent=desktop.toLocaleString('ar-DZ');
  el('visitor-rows').innerHTML=visitors.length?visitors.map(v=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-mono" dir="ltr">'+esc(String(v.visitor_id||'').slice(0,8))+'…</td><td class="p-3">'+esc(v.device_type||'غير معروف')+'</td><td class="p-3">'+esc(v.manufacturer||'غير معروف')+'</td><td class="p-3">'+esc(v.device_model||'الطراز غير متاح')+'</td><td class="p-3">'+esc(v.operating_system||'غير معروف')+'</td><td class="p-3">'+esc(v.browser_name||'غير معروف')+'</td><td class="p-3">'+esc(v.screen_class||'غير متاح')+'</td><td class="p-3">'+esc(v.first_seen?new Date(v.first_seen).toLocaleString('ar-DZ'):'—')+'</td><td class="p-3">غير مجمّع</td></tr>').join(''):'<tr><td colspan="9" class="p-5 text-center text-gray-500">لا توجد زيارات مسجلة.</td></tr>';
  if(status)status.textContent='تم تحميل '+visitors.length+' سجل (آخر 1000 سجل كحد أقصى).';
+}
+let visitEvents=[];
+async function loadVisitEvents(){
+ const status=el('visit-events-status');
+ if(status)status.textContent='جارٍ تحميل سجل الزيارات...';
+ const {data,error}=await client.from('site_visit_events').select('event_id,visitor_id,session_id,visited_at,page_path,referrer_origin').order('visited_at',{ascending:false}).limit(2000);
+ if(error){if(status)status.textContent='تعذر تحميل سجل الزيارات: '+error.message;return}
+ visitEvents=data||[];
+ const rows=el('visit-events-rows');
+ if(rows)rows.innerHTML=visitEvents.length?visitEvents.map(v=>'<tr class="border-b hover:bg-[#fbf6ec]"><td class="p-3 font-mono" dir="ltr">'+esc(String(v.visitor_id||'').slice(0,8))+'…</td><td class="p-3 font-mono" dir="ltr">'+esc(String(v.session_id||'').slice(0,8))+'…</td><td class="p-3" dir="ltr">'+esc(v.page_path||'/')+'</td><td class="p-3" dir="ltr">'+esc(v.referrer_origin||'دخول مباشر/غير متاح')+'</td><td class="p-3">'+esc(v.visited_at?new Date(v.visited_at).toLocaleString('ar-DZ'):'—')+'</td></tr>').join(''):'<tr><td colspan="5" class="p-5 text-center text-gray-500">لا توجد زيارات مسجلة بعد.</td></tr>';
+ if(status)status.textContent='تم تحميل '+visitEvents.length+' زيارة (آخر 2000 زيارة كحد أقصى).';
+}
+function exportVisitEventsCSV(){
+ const header=['معرّف الزائر','معرّف الجلسة','الصفحة','مصدر الإحالة','وقت الزيارة'];
+ const lines=[header,...visitEvents.map(v=>[v.visitor_id,v.session_id,v.page_path,v.referrer_origin,v.visited_at])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','));
+ const blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='lina-visit-history.csv';link.click();URL.revokeObjectURL(url);
 }
 function exportVisitorsCSV(){
  const header=['معرّف المتصفح','نوع الجهاز','الشركة','اسم/طراز الجهاز','نظام التشغيل','المتصفح','فئة الشاشة','أول زيارة','الموقع'];
