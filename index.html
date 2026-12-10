@@ -2347,7 +2347,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         <div class="bg-white rounded-2xl max-w-md w-full p-5 border border-gold/40 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-gold/20 pb-3">
                 <h3 id="auth-modal-title" class="font-extrabold text-burgundy text-base">حساب الزبون</h3>
-                <button type="button" onclick="closeAuthModal()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cream text-espresso">إغلاق</button>
+                <button id="lina-auth-close-button" type="button" onclick="(function(){var m=document.getElementById('auth-modal');if(m){m.style.display='none';m.classList.add('hidden');m.classList.remove('flex');m.removeAttribute('aria-modal');}document.body.style.overflow='';})()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cream text-espresso">إغلاق</button>
             </div>
 
             <div id="login-view" class="space-y-3">
