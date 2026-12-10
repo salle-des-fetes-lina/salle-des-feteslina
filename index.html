@@ -2378,7 +2378,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     </div>
                 </div>
 
-                <button id="auth-submit-btn" type="button" onclick="window.performLogin()" class="w-full py-2.5 rounded-xl bg-burgundy text-white text-xs font-extrabold hover:bg-burgundy-dark transition">
+                <button id="auth-submit-btn" type="button" onclick="performLogin()" class="w-full py-2.5 rounded-xl bg-burgundy text-white text-xs font-extrabold hover:bg-burgundy-dark transition">
                     تسجيل الدخول
                 </button>
                 <p id="auth-feedback" role="status" aria-live="polite" class="hidden rounded-lg border border-gold/40 bg-cream px-3 py-2 text-xs font-bold text-burgundy"></p>
@@ -3270,6 +3270,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
         }
 
+
+        // إتاحة دالة الدخول صراحةً لزر HTML.
+        window.performLogin = performLogin;
 
         // محادثة خاصة بين الزبون وإدارة قاعة لينا
         window._linaChatCustomerId = null;
