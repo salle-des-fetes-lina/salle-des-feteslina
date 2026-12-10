@@ -3163,6 +3163,12 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         }
 
         async function signInWithGoogle() {
+            // احتفظ بوجهة العودة عبر الانتقال إلى Google ثم الرجوع إلى الموقع.
+            try {
+                if (new URLSearchParams(window.location.search).get('next') === 'profile') {
+                    sessionStorage.setItem('lina_auth_return', 'profile');
+                }
+            } catch (_) {}
             const feedback = document.getElementById('auth-feedback');
             const button = document.getElementById('google-login-btn');
             const originalText = ' المتابعة باستخدام Google';
@@ -3482,9 +3488,16 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             }
 
             // إذا بدأ تسجيل الدخول من صفحة حساب الزبون، أعده إليها بعد نجاح المصادقة.
-            const returnTo = new URLSearchParams(window.location.search).get('next');
+            let returnTo = new URLSearchParams(window.location.search).get('next');
+            try {
+                if (sessionStorage.getItem('lina_auth_return') === 'profile') returnTo = 'profile';
+                if (returnTo === 'profile') sessionStorage.removeItem('lina_auth_return');
+            } catch (_) {}
             if (returnTo === 'profile' && !/\/profile\.html$/i.test(window.location.pathname)) {
-                window.location.replace(new URL('profile.html', window.location.href).href);
+                const profileUrl = new URL('profile.html', window.location.href);
+                profileUrl.search = '';
+                profileUrl.hash = '';
+                window.location.replace(profileUrl.href);
                 return;
             }
 
@@ -5013,6 +5026,11 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
         button.textContent = 'جارٍ الاتصال بحساب Google...';
       }
       setMessage('جارٍ الاتصال بحساب Google...', false);
+      try {
+        if (new URLSearchParams(window.location.search).get('next') === 'profile') {
+          sessionStorage.setItem('lina_auth_return', 'profile');
+        }
+      } catch (_) {}
       try {
         if (!window.supabase || typeof window.supabase.createClient !== 'function') {
           throw new Error('تعذر تحميل مكتبة الاتصال. أعد تحميل الصفحة ثم حاول مجدداً.');
