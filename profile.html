@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#4b192b">
 <title>حسابي | قاعة لينا</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3"></script>
 <style>
 :root{--wine:#641f34;--wine-dark:#35121f;--gold:#d8b56d;--cream:#fbf6ec;--ink:#38252a}
 *{box-sizing:border-box}
@@ -143,7 +143,9 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
  <p id="global-status" class="text-center text-xs muted" aria-live="polite"></p>
 </main>
 <script>
-const client=supabase.createClient('https://qxnsmeoyaryfhxggbfpk.supabase.co','sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a');
+let client=null;
+try { if(window.supabase && typeof window.supabase.createClient==='function') client=window.supabase.createClient('https://qxnsmeoyaryfhxggbfpk.supabase.co','sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a'); } catch(e) { console.error('LINA profile client init:',e); }
+function ensureClient(){ if(!client){ showStatus('global-status','خدمة الحساب لم تُحمّل بعد. حدّث الصفحة وحاول مجدداً.'); return null; } return client; }
 const $=id=>document.getElementById(id);
 let currentUser=null,profile={},allBookings=[],activeFilter='all';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -186,6 +188,7 @@ async function loadBookings(){
  allBookings=data||[];renderStats();renderBookings();
 }
 async function init(){
+ if(!ensureClient()){ $('login').classList.remove('hidden'); return; }
  const {data,error}=await client.auth.getSession();if(error)throw error;
  if(!data.session?.user){$('login').classList.remove('hidden');return}
  currentUser=data.session.user;
@@ -200,7 +203,7 @@ async function init(){
 $('edit-toggle').onclick=()=>{$('details').classList.add('hidden');$('edit-form').classList.remove('hidden');$('f-name').focus()};
 $('cancel-edit').onclick=()=>{$('edit-form').classList.add('hidden');$('details').classList.remove('hidden');paintProfile();showStatus('edit-status','')};
 $('edit-form').onsubmit=async e=>{
- e.preventDefault();const full_name=$('f-name').value.trim(),phone=$('f-phone').value.trim(),city=$('f-city').value.trim();
+ e.preventDefault();if(!ensureClient())return;const full_name=$('f-name').value.trim(),phone=$('f-phone').value.trim(),city=$('f-city').value.trim();
  if(full_name.length<2){showStatus('edit-status','يرجى إدخال الاسم الكامل بشكل صحيح.');return}
  const {error}=await client.from('profiles').upsert({user_id:currentUser.id,username:currentUser.email||currentUser.id,full_name,phone,email:currentUser.email||'',city,device_type:deviceType()},{onConflict:'user_id'});
  if(error){showStatus('edit-status','تعذر حفظ المعلومات: '+error.message);return}
@@ -209,15 +212,15 @@ $('edit-form').onsubmit=async e=>{
  profile={...profile,full_name,phone,city};paintProfile();$('edit-form').classList.add('hidden');$('details').classList.remove('hidden');showStatus('global-status','تم تحديث معلومات حسابك بنجاح.',true);
 };
 $('password-form').onsubmit=async e=>{
- e.preventDefault();const a=$('new-password').value,b=$('confirm-password').value;
+ e.preventDefault();if(!ensureClient())return;const a=$('new-password').value,b=$('confirm-password').value;
  if(a.length<8||a!==b){showStatus('password-status','تأكد من تطابق كلمتي المرور وأنهما 8 أحرف على الأقل.');return}
  const {error}=await client.auth.updateUser({password:a});
  if(error){showStatus('password-status','تعذر تحديث كلمة المرور: '+error.message);return}
  $('password-form').reset();showStatus('password-status','تم تحديث كلمة المرور بنجاح.',true);
 };
 $('booking-filters').addEventListener('click',e=>{const btn=e.target.closest('[data-filter]');if(!btn)return;activeFilter=btn.dataset.filter;renderBookings()});
-$('refresh-all').onclick=async()=>{const {data:{user},error}=await client.auth.getUser();if(error||!user){location.href='index.html?auth=login#auth-modal';return}currentUser=user;const {data:p}=await client.from('profiles').select('full_name,phone,email,city').eq('user_id',currentUser.id).maybeSingle();profile=p||profile;paintProfile();await loadBookings();showStatus('global-status','تم تحديث بيانات الحساب والحجوزات.',true)};
-$('logout').onclick=async()=>{const {error}=await client.auth.signOut();if(error){showStatus('global-status','تعذر تسجيل الخروج. حاول مرة أخرى.');return}location.href='index.html'};
+$('refresh-all').onclick=async()=>{if(!ensureClient())return;const {data:{user},error}=await client.auth.getUser();if(error||!user){location.href='index.html?auth=login#auth-modal';return}currentUser=user;const {data:p}=await client.from('profiles').select('full_name,phone,email,city').eq('user_id',currentUser.id).maybeSingle();profile=p||profile;paintProfile();await loadBookings();showStatus('global-status','تم تحديث بيانات الحساب والحجوزات.',true)};
+$('logout').onclick=async()=>{if(!ensureClient())return;const {error}=await client.auth.signOut();if(error){showStatus('global-status','تعذر تسجيل الخروج. حاول مرة أخرى.');return}location.href='index.html'};
 init().catch(e=>{console.error(e);showStatus('global-status','حدث خطأ أثناء تحميل الحساب. حدّث الصفحة أو أعد تسجيل الدخول.')});
 </script>
 </body>
