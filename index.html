@@ -3557,6 +3557,34 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 p_manufacturer: deviceDetails.manufacturer
             });
             if (error) console.warn('LINA visitor tracking:', error.message);
+
+            // Record each page visit with a temporary tab session identifier.
+            try {
+                let sessionId = sessionStorage.getItem('lina_visit_session');
+                if (!sessionId) {
+                    sessionId = window.crypto?.randomUUID
+                        ? window.crypto.randomUUID()
+                        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => {
+                            const n = Math.random() * 16 | 0;
+                            return (ch === 'x' ? n : (n & 3 | 8)).toString(16);
+                        });
+                    sessionStorage.setItem('lina_visit_session', sessionId);
+                }
+                const pagePath = (location.pathname || '/').slice(0, 300);
+                let referrerOrigin = null;
+                try {
+                    if (document.referrer) referrerOrigin = new URL(document.referrer).origin;
+                } catch (e) { referrerOrigin = null; }
+                const visitResult = await client.rpc('record_lina_page_visit', {
+                    p_visitor_id: visitorId,
+                    p_session_id: sessionId,
+                    p_page_path: pagePath,
+                    p_referrer_origin: referrerOrigin
+                });
+                if (visitResult.error) console.warn('LINA page visit tracking:', visitResult.error.message);
+            } catch (e) {
+                console.warn('LINA page visit tracking unavailable:', e);
+            }
         }
 
 
