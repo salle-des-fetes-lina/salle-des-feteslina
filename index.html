@@ -4918,6 +4918,77 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
 
 <script>
 (function () {
+  // بديل مستقل لزر الدخول بالبريد إذا لم يتم تحميل دالة الصفحة الرئيسية.
+  if (typeof window.performLogin !== 'function') {
+    window.performLogin = async function () {
+      var feedback = document.getElementById('auth-feedback');
+      var button = document.getElementById('auth-submit-btn');
+      var mode = window.authMode === 'register' ? 'register' : 'login';
+      var say = function (message, isError) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.remove('hidden', 'text-red-700', 'text-burgundy');
+        feedback.classList.add(isError ? 'text-red-700' : 'text-burgundy');
+      };
+      var original = button ? button.textContent : 'تسجيل الدخول';
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'يرجى الانتظار...';
+      }
+      say('جارٍ التحقق من بيانات الدخول...', false);
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          throw new Error('تعذر تحميل خدمة الحسابات. أعد تحميل الصفحة وحاول مجدداً.');
+        }
+        var cfg = window.supabaseConfig || {};
+        var client = window._linaAuthFallbackClient ||
+          window.supabase.createClient(cfg.url || 'https://qxnsmeoyaryfhxggbfpk.supabase.co',
+            cfg.anonKey || 'sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a');
+        window._linaAuthFallbackClient = client;
+        var email = (document.getElementById(mode === 'register' ? 'reg-email' : 'login-username')?.value || '').trim().toLowerCase();
+        var password = document.getElementById(mode === 'register' ? 'reg-password' : 'login-password')?.value || '';
+        if (!email || !password) throw new Error('أدخل البريد الإلكتروني وكلمة المرور.');
+        var result;
+        if (mode === 'register') {
+          var fullName = (document.getElementById('reg-fullname')?.value || '').trim();
+          var phone = (document.getElementById('reg-phone')?.value || '').trim();
+          var city = (document.getElementById('reg-city')?.value || 'بئر توتة، الجزائر').trim();
+          if (password.length < 8) throw new Error('كلمة المرور يجب أن تكون 8 أحرف على الأقل.');
+          if (fullName.length < 2) throw new Error('أدخل الاسم الكامل.');
+          result = await client.auth.signUp({
+            email: email,
+            password: password,
+            options: { emailRedirectTo: new URL(window.location.pathname, window.location.origin).href,
+              data: { full_name: fullName, phone: phone, city: city } }
+          });
+        } else {
+          result = await client.auth.signInWithPassword({ email: email, password: password });
+        }
+        if (result.error) throw result.error;
+        if (result.data && result.data.session && result.data.user) {
+          window.appState = window.appState || {};
+          window.appState.authUser = result.data.user;
+          window.appState.profileData = window.appState.profileData || {};
+          var modal = document.getElementById('auth-modal');
+          if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+          document.body.style.overflow = '';
+          say('تم تسجيل الدخول بنجاح.', false);
+          window.location.reload();
+          return;
+        }
+        say('تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا طُلب منك تأكيده.', false);
+      } catch (error) {
+        console.error('LINA standalone email login:', error);
+        var message = String(error && error.message || 'تعذر تسجيل الدخول.');
+        if (/invalid login credentials/i.test(message)) message = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+        if (/email not confirmed/i.test(message)) message = 'يجب تأكيد البريد الإلكتروني قبل تسجيل الدخول.';
+        say(message, true);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = original; }
+      }
+    };
+  }
+
   // نسخة مستقلة من Google OAuth تعمل حتى إذا تعذر تحميل كود الصفحة الرئيسي.
   if (typeof window.signInWithGoogle !== 'function') {
     window.signInWithGoogle = async function () {
@@ -4972,10 +5043,27 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
     };
   }
   document.addEventListener('click', function (event) {
+    var loginButton = event.target && event.target.closest ? event.target.closest('#auth-submit-btn') : null;
+    if (loginButton) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      Promise.resolve(window.performLogin()).catch(function (error) {
+        console.error('LINA login button:', error);
+        var feedback = document.getElementById('auth-feedback');
+        if (feedback) {
+          feedback.textContent = 'حدث خطأ أثناء تنفيذ تسجيل الدخول.';
+          feedback.classList.remove('hidden');
+          feedback.classList.add('text-red-700');
+        }
+      });
+      return;
+    }
     var button = event.target && event.target.closest ? event.target.closest('#google-login-btn') : null;
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
+    event.stopImmediatePropagation();
     Promise.resolve(window.signInWithGoogle()).catch(function (error) {
       console.error('LINA Google button handler:', error);
       var feedback = document.getElementById('auth-feedback');
