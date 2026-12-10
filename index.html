@@ -3164,6 +3164,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 
         async function signInWithGoogle() {
             const feedback = document.getElementById('auth-feedback');
+            const button = document.getElementById('google-login-btn');
+            const originalText = ' المتابعة باستخدام Google';
             const setGoogleFeedback = (message, isError = false) => {
                 if (feedback) {
                     feedback.textContent = message || '';
@@ -3171,24 +3173,22 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     feedback.classList.toggle('text-red-700', !!isError);
                     feedback.classList.toggle('text-burgundy', !isError);
                 }
-                if (message) showToast(message);
+                if (message && typeof showToast === 'function') showToast(message);
             };
-            const client = getSupabaseClient();
-            if (!client) {
-                setGoogleFeedback('تعذر الاتصال بخدمة الحسابات. أعد تحميل الصفحة وحاول مجدداً.', true);
-                return;
-            }
 
-            const button = document.getElementById('google-login-btn');
-            const originalText = ' المتابعة باستخدام Google';
+            // اعرض استجابة فورية قبل تهيئة Supabase حتى لا يبدو الزر معطلاً.
             if (button) {
                 button.disabled = true;
                 button.classList.add('opacity-60', 'cursor-wait');
-                if (button.lastChild) button.lastChild.textContent = ' جارٍ تحويلك إلى Google...';
+                button.setAttribute('aria-busy', 'true');
+                button.textContent = 'جارٍ الاتصال بحساب Google...';
             }
             setGoogleFeedback('جارٍ الاتصال بحساب Google...');
 
             try {
+                const client = getSupabaseClient();
+                if (!client) throw new Error('تعذر الاتصال بخدمة الحسابات. أعد تحميل الصفحة وحاول مجدداً.');
+
                 const redirectTo = new URL(window.location.pathname, window.location.origin).href;
                 const { data, error } = await client.auth.signInWithOAuth({
                     provider: 'google',
@@ -3199,7 +3199,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     window.location.assign(data.url);
                     return;
                 }
-                throw new Error('لم يُرجع مزود Google رابط تسجيل الدخول. تحقق من تفعيل Google وإعداد Client ID وClient Secret في Supabase.');
+                throw new Error('لم يُرجع مزود Google رابط تسجيل الدخول. تحقق من إعدادات Google في Supabase.');
             } catch (error) {
                 console.error('LINA Google OAuth:', error);
                 const message = String(error?.message || '');
@@ -3212,7 +3212,8 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 if (button) {
                     button.disabled = false;
                     button.classList.remove('opacity-60', 'cursor-wait');
-                    if (button.lastChild) button.lastChild.textContent = originalText;
+                    button.removeAttribute('aria-busy');
+                    button.innerHTML = '<span aria-hidden="true">G</span><span>المتابعة باستخدام Google</span>';
                 }
             }
         }
