@@ -3534,6 +3534,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
             } catch (e) { return; }
             const ua = navigator.userAgent || '';
             const deviceType = getLinaDeviceType();
+            const deviceDetails = await getLinaDeviceDetails(ua);
             const operatingSystem = /Windows/i.test(ua) ? 'Windows' :
                 /Android/i.test(ua) ? 'Android' :
                 /iPhone|iPad|iPod/i.test(ua) ? 'iOS/iPadOS' :
@@ -3551,11 +3552,46 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 p_device_type: deviceType,
                 p_operating_system: operatingSystem,
                 p_browser_name: browserName,
-                p_screen_class: screenClass
+                p_screen_class: screenClass,
+                p_device_model: deviceDetails.model,
+                p_manufacturer: deviceDetails.manufacturer
             });
             if (error) console.warn('LINA visitor tracking:', error.message);
         }
 
+
+        async function getLinaDeviceDetails(ua) {
+            let model = 'الطراز غير متاح';
+            let manufacturer = 'غير معروف';
+            const androidMatch = ua.match(/Android[^;)]*;\\s*([^;)]+?)(?:\\s+Build\\/[^;)]+)?[;) ]/i);
+            if (/iPhone|iPod/i.test(ua)) {
+                model = 'iPhone (الطراز الدقيق غير متاح من Safari)';
+                manufacturer = 'Apple';
+            } else if (/iPad/i.test(ua)) {
+                model = 'iPad (الطراز الدقيق غير متاح من Safari)';
+                manufacturer = 'Apple';
+            } else if (androidMatch && androidMatch[1]) {
+                model = androidMatch[1].trim().replace(/^SM-/, 'Samsung SM-');
+                if (/SM-|Samsung/i.test(model)) manufacturer = 'Samsung';
+                else if (/RMX|realme/i.test(model)) manufacturer = 'realme';
+                else if (/CPH|OPPO/i.test(model)) manufacturer = 'OPPO';
+                else if (/Redmi|Mi |Xiaomi/i.test(model)) manufacturer = 'Xiaomi';
+                else if (/Pixel/i.test(model)) manufacturer = 'Google';
+                else if (/HUAWEI|Honor/i.test(model)) manufacturer = /Honor/i.test(model) ? 'HONOR' : 'Huawei';
+            }
+            try {
+                if (navigator.userAgentData?.getHighEntropyValues) {
+                    const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']);
+                    if (hints.model) model = hints.model;
+                    const brands = navigator.userAgentData.brands || [];
+                    const brandText = brands.map(item => item.brand).join(' ');
+                    if (/Samsung/i.test(brandText)) manufacturer = 'Samsung';
+                    else if (/Google/i.test(brandText)) manufacturer = 'Google';
+                    else if (/Microsoft/i.test(brandText)) manufacturer = 'Microsoft';
+                }
+            } catch (e) { /* معلومات الطراز اختيارية حسب دعم المتصفح */ }
+            return { model, manufacturer };
+        }
 
         function getLinaDeviceType() {
             const ua = navigator.userAgent || '';
