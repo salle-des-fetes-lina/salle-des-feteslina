@@ -4814,5 +4814,37 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
             try { syncAllWithSupabase(false); } catch (e) {}
         });
     </script>
+<script>
+(function () {
+  function bindLinaLoginFallback() {
+    document.addEventListener('click', function (event) {
+      var button = event.target && event.target.closest ? event.target.closest('#auth-open-btn') : null;
+      if (!button) return;
+      event.preventDefault();
+      var modal = document.getElementById('auth-modal');
+      if (!modal) {
+        alert('نافذة تسجيل الدخول غير موجودة في الصفحة. أعد تحميل الموقع.');
+        return;
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.style.setProperty('z-index', '99999');
+      document.body.style.overflow = 'hidden';
+      var login = document.getElementById('login-view');
+      var profile = document.getElementById('profile-view');
+      if (!window.appState || !window.appState.authUser) {
+        if (login) login.classList.remove('hidden');
+        if (profile) profile.classList.add('hidden');
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindLinaLoginFallback, { once: true });
+  } else {
+    bindLinaLoginFallback();
+  }
+})();
+</script>
 </body>
 </html>
