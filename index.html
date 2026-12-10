@@ -2388,7 +2388,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     <span>أو</span>
                     <span class="h-px flex-1 bg-gold/30"></span>
                 </div>
-                <button id="google-login-btn" type="button" onclick="signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-white text-espresso text-xs font-extrabold border border-gold/40 hover:bg-cream transition flex items-center justify-center gap-2">
+                <button id="google-login-btn" type="button" onclick="window.signInWithGoogle()" class="w-full py-2.5 rounded-xl bg-white text-espresso text-xs font-extrabold border border-gold/40 hover:bg-cream transition flex items-center justify-center gap-2">
                     <svg aria-hidden="true" viewBox="0 0 48 48" class="w-4 h-4" xmlns="http://www.w3.org/2000/svg">
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.03 13.22l7.98 6.19C12.01 13.72 17.52 9.5 24 9.5z"/>
                         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.95 46.98 31.92 46.98 24.55z"/>
@@ -3163,35 +3163,62 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         }
 
         async function signInWithGoogle() {
+            const feedback = document.getElementById('auth-feedback');
+            const setGoogleFeedback = (message, isError = false) => {
+                if (feedback) {
+                    feedback.textContent = message || '';
+                    feedback.classList.toggle('hidden', !message);
+                    feedback.classList.toggle('text-red-700', !!isError);
+                    feedback.classList.toggle('text-burgundy', !isError);
+                }
+                if (message) showToast(message);
+            };
             const client = getSupabaseClient();
             if (!client) {
-                showToast('تعذر الاتصال بخدمة الحسابات حالياً');
+                setGoogleFeedback('تعذر الاتصال بخدمة الحسابات. أعد تحميل الصفحة وحاول مجدداً.', true);
                 return;
             }
 
             const button = document.getElementById('google-login-btn');
+            const originalText = ' المتابعة باستخدام Google';
             if (button) {
                 button.disabled = true;
                 button.classList.add('opacity-60', 'cursor-wait');
-                button.lastChild.textContent = ' جارٍ تحويلك إلى Google...';
+                if (button.lastChild) button.lastChild.textContent = ' جارٍ تحويلك إلى Google...';
             }
+            setGoogleFeedback('جارٍ الاتصال بحساب Google...');
 
             try {
-                const redirectTo = window.location.origin + window.location.pathname;
-                const { error } = await client.auth.signInWithOAuth({
+                const redirectTo = new URL(window.location.pathname, window.location.origin).href;
+                const { data, error } = await client.auth.signInWithOAuth({
                     provider: 'google',
-                    options: { redirectTo }
+                    options: { redirectTo, skipBrowserRedirect: false }
                 });
                 if (error) throw error;
+                if (data?.url) {
+                    window.location.assign(data.url);
+                    return;
+                }
+                throw new Error('لم يُرجع مزود Google رابط تسجيل الدخول. تحقق من تفعيل Google وإعداد Client ID وClient Secret في Supabase.');
             } catch (error) {
-                showToast(error?.message || 'تعذر بدء تسجيل الدخول باستخدام Google');
+                console.error('LINA Google OAuth:', error);
+                const message = String(error?.message || '');
+                const friendly = /provider is not enabled|unsupported provider/i.test(message)
+                    ? 'تسجيل الدخول عبر Google غير مفعّل في إعدادات Supabase.'
+                    : /redirect|url configuration/i.test(message)
+                    ? 'رابط العودة بعد تسجيل الدخول غير مسموح به في إعدادات Supabase.'
+                    : (message || 'تعذر بدء تسجيل الدخول باستخدام Google.');
+                setGoogleFeedback(friendly, true);
                 if (button) {
                     button.disabled = false;
                     button.classList.remove('opacity-60', 'cursor-wait');
-                    button.lastChild.textContent = ' المتابعة باستخدام Google';
+                    if (button.lastChild) button.lastChild.textContent = originalText;
                 }
             }
         }
+
+        // إتاحة دالة Google OAuth صراحةً لزر HTML.
+        window.signInWithGoogle = signInWithGoogle;
 
         async function performLogin() {
             const feedback = document.getElementById('auth-feedback');
