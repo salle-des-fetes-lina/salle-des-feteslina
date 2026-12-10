@@ -1671,7 +1671,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     <span class="text-espresso/40">|</span>
                     <span>حجز معتمد لعام 2026</span>
                 </div>
-                <button id="auth-open-btn" type="button" onclick="openAuthModal()" class="px-4 py-2 rounded-xl bg-burgundy text-white text-xs sm:text-sm font-extrabold hover:bg-burgundy-dark transition shadow-xs">
+                <button id="auth-open-btn" type="button" onclick="(function(){var m=document.getElementById('auth-modal');if(!m){alert('تعذر العثور على نافذة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.');return;}m.classList.remove('hidden');m.classList.add('flex');document.body.style.overflow='hidden';var l=document.getElementById('login-view');var p=document.getElementById('profile-view');if(!window.appState||!window.appState.authUser){if(l)l.classList.remove('hidden');if(p)p.classList.add('hidden');}})()" class="px-4 py-2 rounded-xl bg-burgundy text-white text-xs sm:text-sm font-extrabold hover:bg-burgundy-dark transition shadow-xs">
                     تسجيل الدخول
                 </button>
             </div>
