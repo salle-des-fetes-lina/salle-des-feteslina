@@ -3263,7 +3263,6 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     window.appState.profileData = { fullName, phone, email, city };
                     if (data.session && data.user) {
                         await hydrateLinaAuth(data.session, data.user);
-                        await pushProfileToSupabase();
                         setLoginFeedback('تم إنشاء حسابك وتسجيل دخولك بنجاح.');
                     } else {
                         setLoginFeedback('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده ثم سجّل الدخول.');
@@ -3272,9 +3271,6 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     const { data, error } = await client.auth.signInWithPassword({ email, password });
                     if (error) throw error;
                     await hydrateLinaAuth(data.session, data.user);
-                    // Save/sync the profile after every successful login, including
-                    // accounts that were created while email confirmation was enabled.
-                    await pushProfileToSupabase();
                     setLoginFeedback('تم تسجيل الدخول بنجاح. مرحباً بك.');
                 }
             } catch (error) {
@@ -3458,41 +3454,65 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         async function hydrateLinaAuth(session, user) {
             const client = getSupabaseClient();
             if (!client || !user) return;
+
+            // اعتمد جلسة Supabase فوراً وأغلق نافذة الدخول قبل تحميل البيانات الثانوية.
+            // فشل مزامنة الملف أو الحجوزات يجب ألا يمنع المستخدم من دخول حسابه.
             window.appState.authUser = user;
             window.appState.user = user.email || user.id;
             window.appState.isAdmin = user.app_metadata?.role === 'admin';
-            const { data: profile } = await client.from('profiles')
-                .select('full_name, phone, email, city')
-                .eq('user_id', user.id).maybeSingle();
-            if (profile) {
-                window.appState.profileData = {
-                    fullName: user.user_metadata?.full_name || profile.full_name || user.email,
-                    phone: profile.phone || user.user_metadata?.phone || '',
-                    email: profile.email || user.email || '',
-                    city: profile.city || 'بئر توتة، الجزائر'
-                };
-            } else {
-                window.appState.profileData = {
-                    fullName: user.user_metadata?.full_name || user.email || '',
-                    phone: user.user_metadata?.phone || '',
-                    email: user.email || '',
-                    city: user.user_metadata?.city || 'بئر توتة، الجزائر'
-                };
-                try { await pushProfileToSupabase(); } catch (profileError) {
-                    console.warn('LINA profile sync:', profileError.message);
-                }
-            }
-            try { await pushProfileToSupabase(); } catch (profileError) { console.warn('LINA profile update:', profileError.message); }
+            window.appState.profileData = {
+                fullName: user.user_metadata?.full_name || user.email || '',
+                phone: user.user_metadata?.phone || '',
+                email: user.email || '',
+                city: user.user_metadata?.city || 'بئر توتة، الجزائر'
+            };
             syncAuthViews();
             const authModal = document.getElementById('auth-modal');
-            if (authModal) { authModal.classList.add('hidden'); authModal.classList.remove('flex'); }
+            if (authModal) {
+                authModal.classList.add('hidden');
+                authModal.classList.remove('flex');
+            }
             document.body.style.overflow = '';
-            if (window.appState.isAdmin) loadLinaRegisteredCustomers();
-            initLinaChatRealtime();
-            await fetchRemoteBookingsFromSupabase();
+
+            // جلب الملف الشخصي اختياري؛ لا نوقف تسجيل الدخول إذا تعذر.
+            try {
+                const { data: profile, error } = await client.from('profiles')
+                    .select('full_name, phone, email, city')
+                    .eq('user_id', user.id).maybeSingle();
+                if (error) throw error;
+                if (profile) {
+                    window.appState.profileData = {
+                        fullName: user.user_metadata?.full_name || profile.full_name || user.email || '',
+                        phone: profile.phone || user.user_metadata?.phone || '',
+                        email: profile.email || user.email || '',
+                        city: profile.city || user.user_metadata?.city || 'بئر توتة، الجزائر'
+                    };
+                }
+            } catch (profileReadError) {
+                console.warn('LINA profile read skipped:', profileReadError?.message || profileReadError);
+            }
+
+            syncAuthViews();
+            try {
+                await pushProfileToSupabase();
+            } catch (profileWriteError) {
+                console.warn('LINA profile sync skipped:', profileWriteError?.message || profileWriteError);
+            }
+
             if (window.appState.isAdmin) {
-                await loadAdminBookings();
-                initLinaRealtime();
+                try { loadLinaRegisteredCustomers(); } catch (e) { console.warn('LINA customer list:', e); }
+            }
+            try { initLinaChatRealtime(); } catch (e) { console.warn('LINA chat init:', e); }
+            try {
+                await fetchRemoteBookingsFromSupabase();
+            } catch (bookingError) {
+                console.warn('LINA bookings load:', bookingError?.message || bookingError);
+                window.appState.bookings = window.appState.bookings || [];
+                renderUserBookings();
+            }
+            if (window.appState.isAdmin) {
+                try { await loadAdminBookings(); } catch (e) { console.warn('LINA admin bookings:', e); }
+                try { initLinaRealtime(); } catch (e) { console.warn('LINA realtime init:', e); }
             }
             if (window._linaPendingBookingAfterAuth) {
                 window._linaPendingBookingAfterAuth = false;
