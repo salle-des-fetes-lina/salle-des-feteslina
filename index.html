@@ -4918,34 +4918,73 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
 
 <script>
 (function () {
-  // ضمان تشغيل زر Google حتى إذا تعطل معالج onclick الأصلي.
+  // نسخة مستقلة من Google OAuth تعمل حتى إذا تعذر تحميل كود الصفحة الرئيسي.
+  if (typeof window.signInWithGoogle !== 'function') {
+    window.signInWithGoogle = async function () {
+      var button = document.getElementById('google-login-btn');
+      var feedback = document.getElementById('auth-feedback');
+      var setMessage = function (message, isError) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.classList.remove('hidden', 'text-red-700', 'text-burgundy');
+        feedback.classList.add(isError ? 'text-red-700' : 'text-burgundy');
+      };
+      if (button) {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.textContent = 'جارٍ الاتصال بحساب Google...';
+      }
+      setMessage('جارٍ الاتصال بحساب Google...', false);
+      try {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          throw new Error('تعذر تحميل مكتبة الاتصال. أعد تحميل الصفحة ثم حاول مجدداً.');
+        }
+        var cfg = window.supabaseConfig || {};
+        var url = cfg.url || 'https://qxnsmeoyaryfhxggbfpk.supabase.co';
+        var key = cfg.anonKey || 'sb_publishable_345s3b18qIXf8eXya9Gn9Q_LftCF6_a';
+        var client = window.supabase.createClient(url, key);
+        var redirectTo = new URL(window.location.pathname, window.location.origin).href;
+        var result = await client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: redirectTo, skipBrowserRedirect: false }
+        });
+        if (result.error) throw result.error;
+        if (result.data && result.data.url) {
+          window.location.assign(result.data.url);
+          return;
+        }
+        throw new Error('لم يتم إنشاء رابط تسجيل الدخول من Google.');
+      } catch (error) {
+        console.error('LINA standalone Google OAuth:', error);
+        var message = String(error && error.message || 'تعذر بدء تسجيل الدخول عبر Google.');
+        if (/provider is not enabled|unsupported provider/i.test(message)) {
+          message = 'تسجيل الدخول عبر Google غير مفعّل في إعدادات Supabase.';
+        } else if (/redirect|url configuration/i.test(message)) {
+          message = 'رابط العودة بعد تسجيل الدخول غير مسموح به في إعدادات Supabase.';
+        }
+        setMessage(message, true);
+        if (button) {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+          button.innerHTML = '<span aria-hidden="true">G</span><span>المتابعة باستخدام Google</span>';
+        }
+      }
+    };
+  }
   document.addEventListener('click', function (event) {
     var button = event.target && event.target.closest ? event.target.closest('#google-login-btn') : null;
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
-    if (typeof window.signInWithGoogle !== 'function') {
-      var feedback = document.getElementById('auth-feedback');
-      if (feedback) {
-        feedback.textContent = 'تعذر تشغيل تسجيل الدخول عبر Google بسبب عدم تحميل وظيفة المصادقة. حدّث الصفحة وحاول مجدداً.';
-        feedback.classList.remove('hidden');
-        feedback.classList.add('text-red-700');
-      } else {
-        alert('تعذر تشغيل تسجيل الدخول عبر Google. أعد تحميل الصفحة وحاول مجدداً.');
-      }
-      return;
-    }
-    try {
-      window.signInWithGoogle();
-    } catch (error) {
+    Promise.resolve(window.signInWithGoogle()).catch(function (error) {
       console.error('LINA Google button handler:', error);
       var feedback = document.getElementById('auth-feedback');
       if (feedback) {
-        feedback.textContent = 'حدث خطأ أثناء تشغيل زر Google. أعد تحميل الصفحة وحاول مجدداً.';
+        feedback.textContent = 'حدث خطأ أثناء تشغيل تسجيل الدخول عبر Google.';
         feedback.classList.remove('hidden');
         feedback.classList.add('text-red-700');
       }
-    }
+    });
   }, true);
 })();
 </script>
