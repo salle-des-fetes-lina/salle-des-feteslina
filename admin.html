@@ -320,7 +320,7 @@ function renderAdminBookings(){
   const kind=bookingStatusKind(b.status);
   const created=b.created_at?new Date(b.created_at).toLocaleString('ar-DZ'):'غير متوفر';
   return '<article class="booking-admin-card" data-booking-card="'+b.id+'">'+
-   '<div class="flex flex-wrap items-center justify-between gap-2"><div><h4>'+esc(b.ref||('حجز #'+b.id))+'</h4><p class="text-[10px] text-gray-500 mt-1">تاريخ إرسال الطلب: '+esc(created)+'</p></div><span class="booking-status '+kind+'">'+esc(b.status||'قيد الانتظار')+'</span></div>'+
+   '<div class="flex flex-wrap items-center justify-between gap-2"><div><h4>'+esc(b.customer_name||'زبون بدون اسم')+'</h4><p class="text-[10px] text-gray-500 mt-1">تاريخ إرسال الطلب: '+esc(created)+'</p></div><span class="booking-status '+kind+'">'+esc(b.status||'قيد الانتظار')+'</span></div>'+
    '<div class="booking-detail-grid">'+
     '<div class="booking-detail"><span>اسم صاحب الحجز</span><strong>'+esc(b.customer_name)+'</strong></div>'+
     '<div class="booking-detail"><span>رقم الهاتف</span><strong dir="ltr">'+esc(b.phone)+'</strong></div>'+
@@ -362,12 +362,12 @@ async function saveAdminBooking(id){
  const payload={customer_name:val('name').trim(),phone:val('phone').trim(),event_date:val('date'),event_type:val('type').trim(),shift:val('shift').trim(),status:val('status'),guest_count:guests,total_amount:total,deposit_amount:deposit,notes:val('notes').trim()||null};
  const {error}=await client.from('bookings').update(payload).eq('id',id);
  if(error){alert('تعذر حفظ الحجز: '+error.message);return}
- if(el('bookings-status'))el('bookings-status').textContent='تم حفظ تعديلات الحجز '+(b.ref||id)+' بنجاح.';
+ if(el('bookings-status'))el('bookings-status').textContent='تم حفظ تعديلات حجز '+(b.customer_name||'الزبون')+' بنجاح.';
  await loadAdminBookings();
 }
 async function deleteAdminBooking(id){
  const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
- const label=b.ref||('حجز #'+b.id);
+ const label=b.customer_name||'هذا الزبون';
  if(!confirm('هل أنت متأكد من حذف '+label+' نهائياً؟ لا يمكن التراجع عن هذا الإجراء.'))return;
  const status=el('bookings-status');
  if(status)status.textContent='جارٍ حذف الحجز...';
