@@ -67,7 +67,7 @@ button,a{ -webkit-tap-highlight-color:transparent}
 .glass-btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px #fff,0 11px 23px #42132320,0 0 0 3px #d8b56d25!important}
 .glass-btn:hover:before{left:130%}
 .glass-btn.primary{background:linear-gradient(135deg,#812c49,#4b1024)!important;color:white!important;border-color:#e4c47d!important}
-.glass-btn.gold-btn{background:linear-gradient(135deg,#e7c16d,#b78632)!important;color:#fff!important}
+.glass-btn.gold-btn{background:linear-gradient(135deg,#e7c16d,#b78632)!important;color:#fff!important}.glass-btn.danger{background:linear-gradient(135deg,#b83b43,#84232d)!important;color:#fff!important;border-color:#f0b5b5!important}
 #status,#visitors-status{padding:10px 13px;border-radius:12px;background:#f8f0e3;border:1px solid #d8b56d45;color:#78676a;font-size:11px;margin-bottom:12px}
 .table-wrap{width:100%;overflow-x:auto;border:1px solid #641f3415;border-radius:15px;background:#ffffff75}
 #dashboard table{width:100%;border-collapse:separate;border-spacing:0;min-width:700px;text-align:right;font-size:11px}
@@ -346,7 +346,7 @@ function renderAdminBookings(){
     '<label>السعر الإجمالي (دج)<input id="bk-total-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.total_amount??'')+'"></label>'+
     '<label>العربون (دج)<input id="bk-deposit-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.deposit_amount??'')+'"></label>'+
     '<label style="grid-column:1/-1">ملاحظات الإدارة<textarea id="bk-notes-'+b.id+'" rows="2" maxlength="2000">'+esc(b.notes||'')+'</textarea></label>'+
-   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button></div></article>';
+   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn danger" onclick="deleteAdminBooking('+b.id+')">حذف الحجز</button></div></article>';
  }).join('');
 }
 async function saveAdminBooking(id){
@@ -363,6 +363,26 @@ async function saveAdminBooking(id){
  const {error}=await client.from('bookings').update(payload).eq('id',id);
  if(error){alert('تعذر حفظ الحجز: '+error.message);return}
  if(el('bookings-status'))el('bookings-status').textContent='تم حفظ تعديلات الحجز '+(b.ref||id)+' بنجاح.';
+ await loadAdminBookings();
+}
+async function deleteAdminBooking(id){
+ const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
+ const label=b.ref||('حجز #'+b.id);
+ if(!confirm('هل أنت متأكد من حذف '+label+' نهائياً؟ لا يمكن التراجع عن هذا الإجراء.'))return;
+ const status=el('bookings-status');
+ if(status)status.textContent='جارٍ حذف الحجز...';
+ const {data,error}=await client.from('bookings').delete().eq('id',id).select('id');
+ if(error){
+  if(status)status.textContent='تعذر حذف الحجز.';
+  alert('تعذر حذف الحجز: '+error.message+'\\nتحقق من صلاحيات الحذف في قاعدة البيانات (Supabase RLS).');
+  return;
+ }
+ if(!data||data.length===0){
+  if(status)status.textContent='لم يُحذف الحجز.';
+  alert('لم يتم حذف الحجز. قد لا تسمح سياسات قاعدة البيانات (RLS) بهذا الإجراء لحساب الإدارة.');
+  return;
+ }
+ if(status)status.textContent='تم حذف '+label+' بنجاح.';
  await loadAdminBookings();
 }
 function copyBookingPhone(id){const b=adminBookings.find(x=>Number(x.id)===Number(id));if(b?.phone)GenUIcopyFallback(b.phone)}
