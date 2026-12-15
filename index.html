@@ -2548,16 +2548,17 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         <div class="bg-white rounded-2xl max-w-md w-full p-5 border-2 border-gold shadow-xl space-y-4">
             <div class="flex items-center justify-between border-b border-gold/25 pb-2.5">
                 <h3 class="font-extrabold text-burgundy text-base">وصل طلب الحجز • قاعة لينا</h3>
-                <button type="button" onclick="closeReceiptModal()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cream text-espresso">إغلاق</button>
+                <button id="receipt-close-btn" type="button" onclick="closeReceiptModal()" disabled class="text-xs font-bold px-2.5 py-1 rounded-lg bg-cream text-espresso opacity-50 cursor-not-allowed">إغلاق بعد فتح واتساب</button>
             </div>
             <div id="receipt-content" class="space-y-2 text-xs text-espresso"></div>
             <div class="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" onclick="exportCurrentReceiptAsPNG()" class="py-2.5 rounded-xl bg-gold text-white text-xs font-extrabold">تصدير PNG</button>
                 <button type="button" onclick="exportCurrentReceiptAsPDF()" class="py-2.5 rounded-xl bg-burgundy text-white text-xs font-extrabold">تصدير PDF</button>
             </div>
-            <a id="receipt-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">
-                تأكيد عبر واتساب وإرسال دليل العربون (0552062320)
+            <a id="receipt-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="markWhatsAppNoticeOpened()" class="block w-full text-center py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition">
+                افتح واتساب وأرسل إشعار الحجز (إلزامي)
             </a>
+            <p class="text-[11px] text-center text-burgundy font-bold">لن تتمكن من إغلاق هذه النافذة قبل فتح واتساب. اضغط «إرسال» داخل واتساب لإيصال الإشعار إلى القاعة.</p>
         </div>
     </div>
 
@@ -4201,17 +4202,28 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
                 <div class="flex justify-between"><span>الفترة:</span><strong>${booking.shift}</strong></div>
                 <div class="flex justify-between"><span>عدد المدعوين:</span><strong>${booking.guestCount ?? booking.guest_count ?? 'غير محدد'}</strong></div>
                 <div class="pt-2 border-t border-gold/20 text-[11px] text-amber-900 font-bold">
-                    يرجى تأكيد طلب الحجز عبر إتمام الدفع الإلكتروني للعربون وإرسال إثبات الدفع عبر واتساب (0552062320).
+                    يجب إرسال إشعار الحجز إلى إدارة قاعة لينا عبر واتساب لإتمام هذه الخطوة.
                 </div>
             `;
 
+            const closeBtn = document.getElementById('receipt-close-btn');
+            if (closeBtn) { closeBtn.disabled = true; closeBtn.classList.add('opacity-50','cursor-not-allowed'); }
             if (waBtn) {
-                const msg = `مرحباً قاعة الحفلات لينا، أود تأكيد طلب الحجز رقم ${booking.ref} باسم ${booking.name} بتاريخ ${booking.date} (${booking.eventType} - ${booking.shift}) وسأرسل إثبات الدفع الإلكتروني للعربون.`;
+                const msg = `إشعار حجز جديد – قاعة الحفلات لينا%0Aرقم الطلب: ${booking.ref}%0Aاسم الزبون: ${booking.name}%0Aرقم الهاتف: ${booking.phone}%0Aتاريخ المناسبة: ${booking.date}%0Aنوع المناسبة: ${booking.eventType}%0Aالفترة: ${booking.shift}%0Aعدد المدعوين: ${booking.guestCount ?? booking.guest_count ?? 'غير محدد'}`;
                 waBtn.href = `https://wa.me/213552062320?text=${encodeURIComponent(msg)}`;
             }
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+        }
+
+        function markWhatsAppNoticeOpened() {
+            const closeBtn = document.getElementById('receipt-close-btn');
+            if (closeBtn) {
+                closeBtn.disabled = false;
+                closeBtn.classList.remove('opacity-50','cursor-not-allowed');
+                closeBtn.textContent = 'إغلاق';
+            }
         }
 
         function closeReceiptModal() {
