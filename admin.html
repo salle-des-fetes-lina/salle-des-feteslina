@@ -447,7 +447,11 @@ async function loadAdminCalendar(){
 }
 async function toggleAdminCalendarDay(iso){
  const {data:{session}}=await client.auth.getSession();if(!session||session.user.app_metadata?.role!=='admin'){alert('هذه الخاصية متاحة للإدارة فقط.');return}
- const blocked=adminCalendarBlocked.has(iso);if(blocked&&!confirm('هل تريد إتاحة يوم '+iso+' من جديد؟'))return;
+ const blocked=adminCalendarBlocked.has(iso);
+ const confirmed=blocked
+  ?confirm('تأكيد إتاحة يوم '+iso+' من جديد؟')
+  :confirm('هل تريد تأكيد حجز يوم '+iso+'؟ سيتم حجز اليوم دون إدخال معلومات زبون أو إنشاء طلب.');
+ if(!confirmed)return;
  const status=el('admin-calendar-status');if(status)status.textContent=blocked?'جارٍ إلغاء الحجز اليدوي...':'جارٍ حجز اليوم...';
  const result=blocked?await client.from('booking_availability').delete().eq('event_date',iso).select('event_date'):await client.from('booking_availability').insert({event_date:iso}).select('event_date');
  if(result.error){if(status)status.textContent='تعذر تحديث اليوم: '+result.error.message;alert('تعذر تحديث اليوم: '+result.error.message);return}
