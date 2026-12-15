@@ -85,13 +85,28 @@ button,a{ -webkit-tap-highlight-color:transparent}
 @media(max-width:760px){.booking-detail-grid,.booking-edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{height:auto;margin:10px 10px 0;padding:12px 14px;border-radius:17px}.topbar h1{font-size:15px}.top-actions{gap:6px}.top-link{font-size:10px;padding:8px 9px}.page-shell{padding:0 10px 20px;margin-top:12px}#dashboard{grid-template-columns:1fr!important;gap:13px}.sidebar{position:relative;top:auto;min-height:0;padding:14px;border-radius:20px}.side-brand{display:flex;align-items:center;text-align:right;gap:12px;padding:0 3px 12px;margin-bottom:10px}.side-logo{width:48px;height:48px;margin:0;border-radius:15px;font-size:25px;flex:none}.side-brand h2{font-size:16px}.side-brand p{font-size:15px}.side-label,.side-note{display:none}.side-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.side-nav a,.side-nav button{justify-content:center;flex-direction:column;gap:2px;text-align:center;padding:8px 4px;font-size:10px}.side-nav a span:first-child,.side-nav button span:first-child{font-size:17px}.welcome-panel{padding:14px 15px;border-radius:17px}.welcome-panel h2{font-size:16px}.welcome-date{font-size:10px;padding:7px}.stats-grid{gap:9px;margin-bottom:13px}.stat-card{min-height:112px;padding:12px;border-radius:17px}.stat-card strong{font-size:25px}.stat-card p{font-size:10px}.stat-icon{width:36px;height:36px;font-size:19px;border-radius:12px}.card-heading{padding:13px 15px}.card-heading h3{font-size:14px}.card-body{padding:13px}.visitor-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.visitor-stat{padding:11px}.visitor-stat strong{font-size:20px}}
 @media(max-width:390px){.booking-detail-grid,.booking-edit-grid{grid-template-columns:1fr}.side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-panel{align-items:flex-start;flex-direction:column}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+.calendar-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.calendar-toolbar strong{min-width:170px;text-align:center;color:var(--wine);font-size:17px;font-weight:900}
+.calendar-legend{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:8px 0 14px;font-size:11px;font-weight:800;color:#665258}
+.calendar-legend span{display:flex;align-items:center;gap:7px}.calendar-legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.available-dot{background:#fff;border:1px solid #b9a58a}.blocked-dot{background:linear-gradient(135deg,#812c49,#4b1024)}
+.admin-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.admin-calendar-weekday{text-align:center;padding:9px 2px;color:var(--wine);font-size:11px;font-weight:900;background:#f4ead7;border:1px solid #ead8b8;border-radius:10px}
+.admin-calendar-day{min-height:68px;border:1px solid #e8dcc8;border-radius:13px;background:rgba(255,255,255,.82);color:var(--ink);font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:.18s}
+.admin-calendar-day:hover{transform:translateY(-2px);border-color:var(--gold-dark);box-shadow:0 6px 15px #42132316}
+.admin-calendar-day.blocked{background:linear-gradient(145deg,#812c49,#4b1024);border-color:#d8b56d;color:#fff}
+.admin-calendar-day.blocked small{color:#f5d995}
+.admin-calendar-day small{font-size:9px;font-weight:700;color:#8b777b}
+.calendar-hint{margin-top:14px;text-align:center;font-size:11px;line-height:1.9;color:#76666a}
+@media(max-width:600px){.admin-calendar-grid{gap:4px}.admin-calendar-day{min-height:54px;border-radius:9px;font-size:12px}.admin-calendar-weekday{font-size:9px;padding:7px 1px}.calendar-toolbar strong{font-size:14px;min-width:140px}}
 
 /* صفحة مستقلة لكل قسم داخل لوحة الإدارة */
-body[data-page="home"] #bookings-admin,body[data-page="home"] #customers,body[data-page="home"] #visitors{display:none!important}
-body[data-page="bookings"] .welcome-panel,body[data-page="bookings"] .stats-grid,body[data-page="bookings"] #customers,body[data-page="bookings"] #visitors{display:none!important}
-body[data-page="customers"] .welcome-panel,body[data-page="customers"] .stats-grid,body[data-page="customers"] #bookings-admin,body[data-page="customers"] #visitors{display:none!important}
-body[data-page="visitors"] .welcome-panel,body[data-page="visitors"] .stats-grid,body[data-page="visitors"] #bookings-admin,body[data-page="visitors"] #customers{display:none!important}
-body[data-page="analytics"] .welcome-panel,body[data-page="analytics"] .stats-grid,body[data-page="analytics"] #bookings-admin,body[data-page="analytics"] #customers{display:none!important}
+body[data-page="home"] #bookings-admin,body[data-page="home"] #calendar-admin,body[data-page="home"] #customers,body[data-page="home"] #visitors{display:none!important}
+body[data-page="bookings"] .welcome-panel,body[data-page="bookings"] .stats-grid,body[data-page="bookings"] #calendar-admin,body[data-page="bookings"] #customers,body[data-page="bookings"] #visitors{display:none!important}
+body[data-page="customers"] .welcome-panel,body[data-page="customers"] .stats-grid,body[data-page="customers"] #bookings-admin,body[data-page="customers"] #calendar-admin,body[data-page="customers"] #visitors{display:none!important}
+body[data-page="visitors"] .welcome-panel,body[data-page="visitors"] .stats-grid,body[data-page="visitors"] #bookings-admin,body[data-page="visitors"] #calendar-admin,body[data-page="visitors"] #customers{display:none!important}
+body[data-page="analytics"] .welcome-panel,body[data-page="analytics"] .stats-grid,body[data-page="analytics"] #bookings-admin,body[data-page="analytics"] #calendar-admin,body[data-page="analytics"] #customers{display:none!important}
+body[data-page="calendar"] .welcome-panel,body[data-page="calendar"] .stats-grid,body[data-page="calendar"] #bookings-admin,body[data-page="calendar"] #customers,body[data-page="calendar"] #visitors{display:none!important}
 body[data-page="analytics"] #visitors .toolbar,body[data-page="analytics"] #visitors .table-wrap,body[data-page="analytics"] #visitors .card-body>p{display:none!important}
 body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
 .side-nav a.active{color:#4b1024;background:linear-gradient(120deg,#f4d994,#c89c4c);border:1px solid #fff0c4;box-shadow:0 8px 20px #21061040}
@@ -117,6 +132,7 @@ body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
    <nav class="side-nav">
     <a data-page-link="home" href="admin.html?page=home"><span>⌂</span><span>الرئيسية</span></a>
     <a data-page-link="bookings" href="admin.html?page=bookings"><span>▣</span><span>إدارة الحجوزات</span></a>
+     <a data-page-link="calendar" href="admin.html?page=calendar"><span>▦</span><span>تقويم الحجوزات</span></a>
     <a data-page-link="customers" href="admin.html?page=customers"><span>▦</span><span>إدارة الزبائن</span></a>
     <a data-page-link="visitors" href="admin.html?page=visitors"><span>♧</span><span>إدارة الزوار</span></a>
     <a data-page-link="analytics" href="admin.html?page=analytics"><span>▥</span><span>الإحصائيات</span></a>
@@ -152,7 +168,17 @@ body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
      <div id="admin-bookings-container" class="booking-admin-list"><p class="text-center text-xs text-gray-500 p-5">جارٍ تحميل الحجوزات...</p></div>
     </div>
    </section>
-   <section id="customers" class="content-card">
+   <section id="calendar-admin" class="content-card">
+     <div class="card-heading"><div><h3>تقويم الحجوزات</h3><p>اضغط على أي يوم متاح لحجزه مباشرة دون إدخال معلومات زبون</p></div><span>▦</span></div>
+     <div class="card-body">
+      <div class="calendar-toolbar"><button class="glass-btn" type="button" onclick="changeAdminCalendarMonth(-1)">الشهر السابق</button><strong id="admin-calendar-month">—</strong><button class="glass-btn" type="button" onclick="changeAdminCalendarMonth(1)">الشهر التالي</button><button class="glass-btn primary" type="button" onclick="loadAdminCalendar()">↻ تحديث التقويم</button></div>
+      <div class="calendar-legend"><span><i class="available-dot"></i> متاح</span><span><i class="blocked-dot"></i> محجوز / غير متاح</span></div>
+      <div id="admin-calendar-status" class="status-line" role="status">جارٍ تحميل التقويم...</div>
+      <div class="admin-calendar-grid" id="admin-calendar-grid" aria-label="تقويم الحجوزات"></div>
+      <p class="calendar-hint">اضغط على اليوم المتاح لحجزه مباشرة. ولإلغاء الحجز اليدوي اضغط على اليوم المحجوز ثم أكد الإلغاء. لا يتم إنشاء طلب زبون أو إدخال معلومات.</p>
+     </div>
+    </section>
+    <section id="customers" class="content-card">
     <div class="card-heading"><div><h3>إدارة حسابات الزبائن</h3><p>بيانات الحسابات المسجلة في الموقع</p></div><span>▣</span></div>
     <div class="card-body">
      <div class="toolbar"><input id="search" oninput="renderRows()" type="search" placeholder="ابحث بالاسم أو البريد أو الهاتف أو الجهاز..."><button onclick="loadCustomers()" class="glass-btn primary">↻ تحديث البيانات</button><button onclick="exportCSV()" class="glass-btn gold-btn">⇩ تصدير CSV</button></div>
@@ -191,9 +217,9 @@ let customers=[];
 let visitors=[];
 function el(id){return document.getElementById(id)}
 const ADMIN_PAGE=new URLSearchParams(location.search).get('page')||'home';
-document.body.dataset.page=['home','bookings','customers','visitors','analytics'].includes(ADMIN_PAGE)?ADMIN_PAGE:'home';
+document.body.dataset.page=['home','bookings','calendar','customers','visitors','analytics'].includes(ADMIN_PAGE)?ADMIN_PAGE:'home';
 document.querySelectorAll('[data-page-link]').forEach(a=>a.classList.toggle('active',a.dataset.pageLink===document.body.dataset.page));
-const PAGE_TITLES={home:'الرئيسية',bookings:'إدارة الحجوزات',customers:'إدارة الزبائن',visitors:'إدارة الزوار',analytics:'الإحصائيات'};
+const PAGE_TITLES={home:'الرئيسية',bookings:'إدارة الحجوزات',calendar:'تقويم الحجوزات',customers:'إدارة الزبائن',visitors:'إدارة الزوار',analytics:'الإحصائيات'};
 document.title=(PAGE_TITLES[document.body.dataset.page]||'لوحة الإدارة')+' | قاعة حفلات لينا';
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function verifySession(){
@@ -203,6 +229,7 @@ async function verifySession(){
  el('login-panel').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');
  if(ADMIN_PAGE==='home'){await Promise.all([loadCustomers(),loadAdminBookings()]);}
  else if(ADMIN_PAGE==='bookings'){await loadAdminBookings();}
+  else if(ADMIN_PAGE==='calendar'){await loadAdminCalendar();}
  else if(ADMIN_PAGE==='customers'){await loadCustomers();}
  else if(ADMIN_PAGE==='visitors'||ADMIN_PAGE==='analytics'){await loadVisitors();}
 }
@@ -393,6 +420,38 @@ function exportAdminBookings(){
  const rows=adminBookings.map(b=>{const p=bookingProfiles[b.user_id]||{};return [b.ref,b.customer_name,b.phone,p.email,p.city,b.event_date,b.event_type,b.shift,b.status,b.guest_count,b.total_amount,b.deposit_amount,b.total_amount==null?'':Math.max(0,Number(b.total_amount||0)-Number(b.deposit_amount||0)),b.notes,b.created_at]});
  const csv='\uFEFF'+[headers,...rows].map(r=>r.map(quote).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='LINA-bookings.csv';a.click();URL.revokeObjectURL(url);
+}
+
+
+let adminCalendarDate=new Date();
+let adminCalendarBlocked=new Set();
+const calendarMonthNames=['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const calendarWeekNames=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+function calendarISO(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function changeAdminCalendarMonth(delta){adminCalendarDate=new Date(adminCalendarDate.getFullYear(),adminCalendarDate.getMonth()+delta,1);loadAdminCalendar()}
+async function loadAdminCalendar(){
+ const status=el('admin-calendar-status'),grid=el('admin-calendar-grid');if(!grid)return;
+ if(status)status.textContent='جارٍ تحميل الأيام المحجوزة...';
+ const {data:{session}}=await client.auth.getSession();
+ if(!session||session.user.app_metadata?.role!=='admin'){if(status)status.textContent='غير مصرح لك بعرض هذا التقويم.';return}
+ const y=adminCalendarDate.getFullYear(),m=adminCalendarDate.getMonth(),first=calendarISO(y,m,1),last=calendarISO(y,m,new Date(y,m+1,0).getDate());
+ const {data,error}=await client.from('booking_availability').select('event_date').gte('event_date',first).lte('event_date',last);
+ if(error){if(status)status.textContent='تعذر تحميل التقويم: '+error.message;return}
+ adminCalendarBlocked=new Set((data||[]).map(x=>String(x.event_date).slice(0,10)));
+ el('admin-calendar-month').textContent=calendarMonthNames[m]+' '+y;
+ const offset=(new Date(y,m,1).getDay()+1)%7,days=new Date(y,m+1,0).getDate();
+ let html=calendarWeekNames.map(w=>'<div class="admin-calendar-weekday">'+w+'</div>').join('');
+ for(let i=0;i<offset;i++)html+='<div aria-hidden="true"></div>';
+ for(let d=1;d<=days;d++){const iso=calendarISO(y,m,d),blocked=adminCalendarBlocked.has(iso);html+='<button type="button" class="admin-calendar-day '+(blocked?'blocked':'')+'" onclick="toggleAdminCalendarDay(\''+iso+'\')" aria-label="'+iso+' '+(blocked?'محجوز':'متاح')+'"><span>'+d+'</span><small>'+(blocked?'محجوز':'متاح')+'</small></button>'}
+ grid.innerHTML=html;if(status)status.textContent='تم تحميل التقويم. الأيام المحجوزة يدوياً: '+adminCalendarBlocked.size+'. اضغط على أي يوم لتغيير حالته.';
+}
+async function toggleAdminCalendarDay(iso){
+ const {data:{session}}=await client.auth.getSession();if(!session||session.user.app_metadata?.role!=='admin'){alert('هذه الخاصية متاحة للإدارة فقط.');return}
+ const blocked=adminCalendarBlocked.has(iso);if(blocked&&!confirm('هل تريد إتاحة يوم '+iso+' من جديد؟'))return;
+ const status=el('admin-calendar-status');if(status)status.textContent=blocked?'جارٍ إلغاء الحجز اليدوي...':'جارٍ حجز اليوم...';
+ const result=blocked?await client.from('booking_availability').delete().eq('event_date',iso).select('event_date'):await client.from('booking_availability').insert({event_date:iso}).select('event_date');
+ if(result.error){if(status)status.textContent='تعذر تحديث اليوم: '+result.error.message;alert('تعذر تحديث اليوم: '+result.error.message);return}
+ await loadAdminCalendar();if(status)status.textContent=blocked?'تمت إتاحة يوم '+iso+'.':'تم حجز يوم '+iso+' بنجاح دون إنشاء طلب أو إدخال معلومات زبون.';
 }
 
 client.auth.onAuthStateChange(()=>{setTimeout(verifySession,0)});
