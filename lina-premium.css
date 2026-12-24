@@ -1,0 +1,130 @@
+/* LINA • Premium visual system — presentation only; no booking/auth logic changed */
+:root{
+ --lina-wine:#641f34;--lina-wine-deep:#35121f;--lina-gold:#b59449;
+ --lina-gold-soft:#ead8ad;--lina-cream:#fbf6ec;--lina-ink:#38252a;
+ --lina-line:rgba(181,148,73,.28);--lina-shadow:0 16px 42px rgba(53,18,31,.09);
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{font-family:"Cairo","Tahoma",Arial,sans-serif;line-height:1.75;color:var(--lina-ink);-webkit-font-smoothing:antialiased}
+button,a,input,select,textarea{font-family:inherit;-webkit-tap-highlight-color:transparent}
+a,button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease,filter .2s ease}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(181,148,73,.55)!important;outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important;filter:none!important}
+input,select,textarea{max-width:100%}
+img{max-width:100%}
+::selection{background:rgba(181,148,73,.25);color:var(--lina-wine-deep)}
+/* Consistent premium surfaces */
+.panel,.content-card,.booking-card,.stat-card,.welcome-panel,.reveal-card{
+ border-color:var(--lina-line);
+ box-shadow:0 10px 30px rgba(53,18,31,.055),inset 0 1px 0 rgba(255,255,255,.72);
+}
+.panel,.content-card,.booking-card{border-radius:20px}
+.panel:hover,.content-card:hover,.booking-card:hover{border-color:rgba(181,148,73,.48);box-shadow:var(--lina-shadow)}
+/* Buttons: tactile glass finish, while preserving each page's existing colors */
+button,.glass-btn,.gold-btn,.top-link,.nav-link,.filter-btn,a[role="button"]{
+ border-radius:13px;
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,filter .2s ease;
+}
+button:not(:disabled):hover,.glass-btn:hover,.gold-btn:hover,.top-link:hover,.nav-link:hover,.filter-btn:hover,a[role="button"]:hover{
+ transform:translateY(-2px);filter:saturate(1.04);
+ box-shadow:0 9px 22px rgba(53,18,31,.12);
+}
+button:not(:disabled):active,.glass-btn:active,.gold-btn:active,.top-link:active,.nav-link:active,.filter-btn:active{transform:translateY(0) scale(.985)}
+/* Main website */
+#scroll-progress-bar{box-shadow:0 1px 8px rgba(181,148,73,.45)}
+body>header{box-shadow:0 8px 26px rgba(53,18,31,.07)}
+#hero-section{isolation:isolate}
+#hero-section h1,#hero-section h2{letter-spacing:-.035em;text-wrap:balance}
+#hero-section .badge-soft-float{box-shadow:0 8px 22px rgba(53,18,31,.08);backdrop-filter:blur(12px)}
+#hero-section img{max-width:100%}
+#tour-360,#gallery,#quick-booking,#faq,#reviews,#location,#bottom-links{
+ scroll-margin-top:100px;
+}
+#tour-360,#gallery,#quick-booking,#faq,#reviews,#location{
+ border-radius:24px;
+}
+#gallery-grid img,#gallery img{border-radius:16px}
+#gallery-grid a,#gallery-grid button{overflow:hidden}
+#gallery-grid img{transition:transform .45s ease,filter .3s ease}
+#gallery-grid a:hover img,#gallery-grid button:hover img{transform:scale(1.035);filter:saturate(1.06)}
+#quick-booking input,#quick-booking select,#quick-booking textarea,
+#booking-form input,#booking-form select,#booking-form textarea{
+ border-radius:12px;min-height:44px;border-color:#e6dac7;
+ background:rgba(255,255,255,.94);
+}
+#quick-booking input:focus,#quick-booking select:focus,#quick-booking textarea:focus,
+#booking-form input:focus,#booking-form select:focus,#booking-form textarea:focus{
+ border-color:var(--lina-gold);box-shadow:0 0 0 4px rgba(181,148,73,.13);
+}
+#quick-calendar-grid button{min-height:42px}
+#selected-date-slots{border-radius:16px}
+#faq details,#faq article{border-radius:15px}
+#reviews-list>*{border-radius:17px}
+#floating-whatsapp-btn{box-shadow:0 12px 30px rgba(25,120,75,.25);z-index:45}
+#lina-toast{border:1px solid rgba(181,148,73,.35);box-shadow:0 14px 38px rgba(53,18,31,.18);backdrop-filter:blur(18px)}
+/* Dialogs and customer account */
+#auth-modal>div,#lightbox-modal>div,#receipt-modal>div{
+ border:1px solid rgba(181,148,73,.35);border-radius:22px;
+ box-shadow:0 24px 80px rgba(25,10,18,.24);
+}
+#auth-modal input,#auth-modal select,#auth-modal textarea{border-radius:12px}
+#profile-view{border-radius:20px}
+#user-bookings-list>*{border-radius:15px}
+/* Admin workspace */
+.topbar{border-radius:20px}
+.sidebar{border-radius:24px}
+.workspace{min-width:0}
+.welcome-panel{border-radius:20px}
+.stat-card{border-radius:18px}
+.content-card{border-radius:20px;overflow:hidden}
+.card-heading{gap:12px}
+.toolbar input,.toolbar select,#dashboard input,#dashboard select,#dashboard textarea{
+ min-height:42px;border-radius:11px;
+}
+.booking-admin-card{border-radius:17px;border:1px solid var(--lina-line);box-shadow:0 7px 20px rgba(53,18,31,.045)}
+.booking-admin-card:hover{box-shadow:0 12px 26px rgba(53,18,31,.09);border-color:rgba(181,148,73,.5)}
+.booking-actions button{min-height:38px}
+.admin-calendar-day{min-height:54px;border-radius:11px}
+.table-wrap{border-radius:15px;overflow:auto}
+table{border-collapse:separate;border-spacing:0}
+th{font-weight:800}
+.side-nav a,.side-nav button{min-height:44px}
+.side-nav a:focus-visible,.side-nav button:focus-visible{outline-color:#f1d58e!important}
+/* Profile pages */
+main .panel{backdrop-filter:blur(12px)}
+.profile-nav a,.nav-link{min-height:44px}
+.field,input:not([type=checkbox]),select,textarea{border-radius:12px}
+.booking-card{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+.booking-card:hover{transform:translateY(-2px)}
+/* Responsive refinements */
+@media(max-width:900px){
+ #dashboard{grid-template-columns:1fr!important}
+ .sidebar{position:relative;top:auto;min-height:0}
+ .side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ html{scroll-padding-top:76px}
+ .topbar{height:auto;min-height:72px;margin:10px 10px 0;padding:12px 14px;border-radius:17px;flex-wrap:wrap}
+ .top-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top-link{text-align:center}
+ .page-shell{padding-left:12px;padding-right:12px;margin-top:14px}
+ #dashboard{gap:14px}
+ .sidebar{padding:16px 12px;border-radius:19px}
+ .side-brand{padding-bottom:14px;margin-bottom:12px}
+ .side-logo{width:54px;height:54px;border-radius:17px;font-size:28px}
+ .side-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .side-nav a,.side-nav button{padding:10px 8px;font-size:11px;gap:7px}
+ .side-nav a span:first-child,.side-nav button span:first-child{width:20px;font-size:16px}
+ .stats-grid{gap:9px}
+ .stat-card{min-height:116px;padding:13px}
+ .welcome-panel{align-items:flex-start;flex-direction:column;padding:15px}
+ #login-panel{margin:28px 8px;padding:22px}
+ #hero-section{overflow:hidden}
+ #quick-booking,#gallery,#faq,#reviews,#location{border-radius:18px}
+ #floating-whatsapp-btn{right:14px;bottom:14px}
+ .table-wrap{-webkit-overflow-scrolling:touch}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
