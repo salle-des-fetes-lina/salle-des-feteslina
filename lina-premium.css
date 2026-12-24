@@ -488,3 +488,17 @@ body[data-page] .visitor-stat span{
 *::after {
   border: 0 !important;
 }
+
+
+/* LINA — gallery: remove the empty left gutter and let the cards use the available width. */
+@media (min-width: 768px) {
+  #gallery {
+    padding-left: 0 !important;
+  }
+  #gallery > div {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
