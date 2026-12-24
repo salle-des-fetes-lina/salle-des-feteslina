@@ -344,3 +344,98 @@ body[data-page] tr:hover td{background:rgba(250,244,233,.55)!important}
 @media(max-width:900px){body[data-page] .topbar{position:relative;top:0;flex-wrap:wrap;gap:12px;width:calc(100% - 20px);margin:10px auto 16px!important}body[data-page] .page-shell{padding:0 10px 30px!important}body[data-page] .sidebar{border-radius:18px!important}body[data-page] .workspace{min-width:0}body[data-page] .card-body{padding:14px!important}}
 @media(max-width:640px){body.min-h-screen>header>div{align-items:flex-start!important;flex-direction:column!important}body.min-h-screen>main{padding-left:14px!important;padding-right:14px!important;padding-top:18px!important}.panel{padding:17px!important;border-radius:18px!important}.profile-hero{align-items:flex-start!important;flex-wrap:wrap}.mobile-nav,.profile-nav{gap:7px!important}.nav-link,.profile-nav a{font-size:11px;padding:9px 7px!important}}
 @media(prefers-reduced-motion:reduce){#content{animation:none!important}}
+
+
+/* LINA — unified visual identity inspired by the approved reference */
+:root{
+ --lina-wine:#641321;--lina-wine-deep:#3f101b;--lina-wine-soft:#8b2938;
+ --lina-gold:#b99a4d;--lina-gold-light:#e4d2a0;--lina-ivory:#fbf8ef;
+ --lina-paper:#fffdf8;--lina-ink:#2d1b18;--lina-muted:#786b62;
+ --lina-border:rgba(185,154,77,.34);
+ --lina-card-shadow:0 12px 32px rgba(57,25,24,.075);
+}
+html{background:var(--lina-ivory);scroll-behavior:smooth}
+body{color:var(--lina-ink);font-family:"Cairo","Amiri",Tahoma,sans-serif}
+button,a,input,select,textarea{font-family:inherit}
+:where(button,a,input,select,textarea):focus-visible{outline:3px solid rgba(185,154,77,.55)!important;outline-offset:3px}
+:where(.panel,.content-card,.booking-card,.stat-card,.welcome-panel,.reveal-card){border-color:var(--lina-border)}
+/* Common header treatment */
+body>header:not(.topbar){
+ background:rgba(255,252,245,.94)!important;color:var(--lina-wine)!important;
+ border-bottom:1px solid var(--lina-border)!important;
+ box-shadow:0 8px 26px rgba(57,25,24,.07)!important;
+ backdrop-filter:blur(18px) saturate(130%);
+}
+body>header:not(.topbar) h1,body>header:not(.topbar) a{color:var(--lina-wine)}
+body>header:not(.topbar) p{color:var(--lina-muted)}
+body>header:not(.topbar) a{border-color:var(--lina-border)!important;background:rgba(255,255,255,.7)}
+/* Home hero: soft ivory stage, rich wine headline and gold accents */
+#hero-section{background:linear-gradient(180deg,rgba(251,248,239,.62),rgba(255,253,248,.9))}
+#hero-section h1{color:var(--lina-ink);letter-spacing:-.035em;text-wrap:balance}
+#hero-section .hero-gradient-word{background-image:linear-gradient(110deg,#641321 5%,#9b3c35 58%,#b99a4d 100%)}
+#hero-section .badge-soft-float{background:rgba(255,253,248,.9);border:1px solid var(--lina-border);color:var(--lina-wine)}
+#hero-section .hero-anim-5 a:first-child{background:linear-gradient(115deg,#741b2c,#4a101c)!important;color:#fff!important;border:1px solid #d4b76f!important;border-radius:16px!important}
+#hero-section .hero-anim-5 a:nth-child(2){background:rgba(255,253,248,.94)!important;color:var(--lina-wine)!important;border:2px solid var(--lina-gold)!important;border-radius:16px!important}
+#hero-section .hero-anim-5 a{min-height:54px;box-shadow:0 9px 24px rgba(57,25,24,.1)}
+/* Consistent sections, cards and form controls */
+main .panel,main .content-card,main .reveal-card,.content-card,.booking-card{
+ background:rgba(255,253,248,.94);border:1px solid var(--lina-border);
+ border-radius:20px;box-shadow:var(--lina-card-shadow)
+}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+ border:1px solid var(--lina-border);border-radius:12px;background:#fffefa;color:var(--lina-ink)
+}
+input:focus,select:focus,textarea:focus{border-color:var(--lina-gold)!important;box-shadow:0 0 0 4px rgba(185,154,77,.13)!important}
+/* Admin page — replace the dark dashboard look with the same ivory/wine/gold system */
+body[data-page]{
+ background:radial-gradient(ellipse at 50% 0%,rgba(228,210,160,.22),transparent 42%),linear-gradient(180deg,#fbf8ef,#f7f0e5)!important;
+}
+body[data-page] .topbar{
+ background:rgba(255,252,245,.94)!important;border:1px solid var(--lina-border)!important;
+ box-shadow:0 9px 26px rgba(57,25,24,.07)!important;border-radius:18px!important;
+}
+body[data-page] .brand-mark{background:linear-gradient(145deg,#741b2c,#42101b)!important;color:#f1dfb0!important;border:1px solid var(--lina-gold)!important}
+body[data-page] .topbar h1{color:var(--lina-wine)!important}
+body[data-page] .topbar p{color:var(--lina-muted)!important}
+body[data-page] .top-link{background:#fffdf8!important;color:var(--lina-wine)!important;border:1px solid var(--lina-border)!important}
+body[data-page] .sidebar{
+ background:linear-gradient(165deg,#fffdf8,#f5eddf)!important;color:var(--lina-wine)!important;
+ border:1px solid var(--lina-border)!important;box-shadow:var(--lina-card-shadow)!important
+}
+body[data-page] .side-brand{border-bottom:1px solid var(--lina-border)!important}
+body[data-page] .side-logo{background:linear-gradient(145deg,#fff,#f7f0e2)!important;color:var(--lina-gold)!important;border:1px solid var(--lina-gold)!important;box-shadow:0 7px 18px rgba(57,25,24,.08)!important}
+body[data-page] .side-brand h2,body[data-page] .side-brand p{color:var(--lina-wine)!important}
+body[data-page] .side-label{color:#9b8048!important}
+body[data-page] .side-nav a,body[data-page] .side-nav button{color:var(--lina-wine)!important}
+body[data-page] .side-nav a span:first-child,body[data-page] .side-nav button span:first-child{color:var(--lina-gold)!important}
+body[data-page] .side-nav a:hover,body[data-page] .side-nav button:hover{background:rgba(100,19,33,.06)!important;border-color:var(--lina-border)!important}
+body[data-page] .side-nav a.active{background:linear-gradient(115deg,#741b2c,#4a101c)!important;color:#fff!important;border-color:var(--lina-gold)!important}
+body[data-page] .side-nav a.active span:first-child{color:#f1dfb0!important}
+body[data-page] .side-note{color:#927846!important;border-color:var(--lina-border)!important}
+body[data-page] .welcome-panel,body[data-page] .stat-card,body[data-page] .content-card{
+ background:rgba(255,253,248,.94)!important;border:1px solid var(--lina-border)!important;
+ box-shadow:var(--lina-card-shadow)!important;border-radius:19px!important;color:var(--lina-ink)
+}
+body[data-page] .welcome-panel h2,body[data-page] .content-card h2,body[data-page] .content-card h3,body[data-page] .content-card h4{color:var(--lina-wine)}
+body[data-page] .card-heading{background:linear-gradient(110deg,#f6efdf,#fffdf8)!important;color:var(--lina-wine)!important;border-bottom:1px solid var(--lina-border)!important}
+body[data-page] .card-heading *{color:var(--lina-wine)}
+body[data-page] #login-panel{background:rgba(255,253,248,.96)!important;border:1px solid var(--lina-border)!important;box-shadow:var(--lina-card-shadow)!important}
+body[data-page] #login-panel h2{color:var(--lina-wine)}
+/* Customer profile page */
+body.min-h-screen:not([data-page]){background:radial-gradient(ellipse at 50% 0%,rgba(228,210,160,.22),transparent 40%),linear-gradient(180deg,#fbf8ef,#f7f0e5)!important}
+body.min-h-screen:not([data-page])>header .max-w-6xl{min-height:78px}
+body.min-h-screen:not([data-page])>header .text-xl{color:var(--lina-wine)!important}
+body.min-h-screen:not([data-page])>header .text-\[\#f4dfb0\]{color:var(--lina-gold)!important}
+body.min-h-screen:not([data-page])>header a{color:var(--lina-wine)!important}
+body.min-h-screen:not([data-page]) .panel,body.min-h-screen:not([data-page]) .stat-card,body.min-h-screen:not([data-page]) .booking-card{
+ background:rgba(255,253,248,.95)!important;border:1px solid var(--lina-border)!important;box-shadow:var(--lina-card-shadow)!important
+}
+body.min-h-screen:not([data-page]) .primary{background:linear-gradient(115deg,#741b2c,#4a101c)!important;color:#fff!important;border:1px solid var(--lina-gold)!important}
+body.min-h-screen:not([data-page]) .nav-link{background:#fffdf8!important;color:var(--lina-wine)!important;border-color:var(--lina-border)!important}
+body.min-h-screen:not([data-page]) .filter-btn.active{background:linear-gradient(115deg,#741b2c,#4a101c)!important;color:#fff!important;border-color:var(--lina-gold)!important}
+@media(max-width:640px){
+ #hero-section{background:linear-gradient(180deg,rgba(251,248,239,.68),rgba(255,253,248,.92))}
+ body[data-page] .topbar{margin:10px 10px 0!important;width:auto!important}
+ body[data-page] .side-nav{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
