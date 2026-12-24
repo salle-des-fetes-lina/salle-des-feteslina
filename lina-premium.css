@@ -293,3 +293,54 @@ body>header>div{min-height:82px!important}
  #hero-section .hero-anim-5 a{width:100%;max-width:380px;min-height:52px;padding:12px 15px!important}
  body>header>div{min-height:70px!important}
 }
+
+
+/* LINA PREMIUM v4 — coordinated customer/admin page polish */
+body.min-h-screen{background-color:#fbf6ec}
+body.min-h-screen>header{position:relative;isolation:isolate;background:linear-gradient(112deg,#35121f 0%,#64283f 52%,#35121f 100%)!important;box-shadow:0 12px 34px rgba(53,18,31,.16)!important;border-bottom:1px solid rgba(216,181,109,.42)}
+body.min-h-screen>header>div{max-width:1180px!important;padding-top:22px!important;padding-bottom:22px!important}
+body.min-h-screen>header h1{text-shadow:0 2px 14px rgba(0,0,0,.15)}
+body.min-h-screen>header a{border-radius:13px!important;border-color:rgba(216,181,109,.58)!important;background:rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+body.min-h-screen>header a:hover{background:rgba(255,255,255,.17);transform:translateY(-2px)}
+body.min-h-screen>main{max-width:1180px!important;padding-top:30px!important;padding-bottom:48px!important}
+.panel,.stat-card,.content-card,.welcome-panel,.profile-hero{border:1px solid rgba(181,148,73,.28)!important;border-radius:22px!important;box-shadow:0 12px 32px rgba(53,18,31,.065),inset 0 1px 0 rgba(255,255,255,.8)!important}
+.panel{background:rgba(255,255,255,.91)!important;backdrop-filter:blur(12px)}
+.hero-card,.profile-hero{background:linear-gradient(115deg,rgba(255,255,255,.97),rgba(250,242,228,.94))!important}
+.stat-card{padding:20px!important;background:linear-gradient(145deg,#fff 0%,#fbf5ea 100%)!important}
+.nav-link,.profile-nav a{min-height:46px;border-radius:14px!important;border:1px solid rgba(181,148,73,.3)!important;background:rgba(255,255,255,.84)!important;color:#641f34!important;font-weight:800;box-shadow:0 5px 15px rgba(53,18,31,.035)}
+.nav-link:hover,.profile-nav a:hover{background:#641f34!important;color:#fff!important;transform:translateY(-2px);box-shadow:0 9px 20px rgba(100,31,52,.15)}
+.field,input,select,textarea{border-radius:12px!important;border-color:rgba(181,148,73,.34)!important;background:#fffdfa!important;min-height:42px}
+button,.primary,.action-primary{border-radius:13px!important}
+#login,#login-panel{max-width:620px;margin:clamp(28px,6vh,70px) auto!important;padding:clamp(26px,4vw,48px)!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(181,148,73,.36)!important;border-radius:26px!important;box-shadow:0 20px 54px rgba(53,18,31,.11)!important}
+#login h2,#login-panel h2{font-size:clamp(20px,2.5vw,28px);margin-bottom:8px}
+#login a,#login-panel button{border-radius:14px!important;min-height:48px}
+#content{animation:linaPageIn .45s ease both}
+@keyframes linaPageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#personal-section,#security-section,#bookings-section,#contact-section,#overview{scroll-margin-top:22px}
+body[data-page] .topbar{position:sticky;top:10px;z-index:30;max-width:1440px;margin:12px auto 22px!important;width:calc(100% - 32px);min-height:82px!important;padding:14px 24px!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:22px!important;background:rgba(255,251,245,.88)!important;backdrop-filter:blur(18px) saturate(130%);box-shadow:0 12px 32px rgba(53,18,31,.09)!important}
+body[data-page] .brand-mark{width:48px!important;height:48px!important;border-radius:16px!important;background:linear-gradient(145deg,#7a3049,#421323)!important;box-shadow:0 8px 18px rgba(66,19,35,.2)!important}
+body[data-page] .brand-mini h1{font-size:19px!important;color:#641f34!important}
+body[data-page] .brand-mini p{color:#897477!important}
+body[data-page] .top-link{border-radius:12px!important;border:1px solid rgba(181,148,73,.34)!important;background:rgba(255,255,255,.75)!important;padding:10px 14px!important}
+body[data-page] .top-link:hover{background:#641f34!important;color:white!important;transform:translateY(-2px)}
+body[data-page] .page-shell{max-width:1440px!important;margin:0 auto!important;padding:0 18px 48px!important;gap:22px!important}
+body[data-page] .sidebar{border:1px solid rgba(216,181,109,.3)!important;border-radius:24px!important;background:linear-gradient(175deg,rgba(255,253,248,.96),rgba(248,239,224,.94))!important;box-shadow:0 14px 34px rgba(53,18,31,.075)!important}
+body[data-page] .side-nav a,body[data-page] .side-nav button{border-radius:13px!important;margin:4px 8px!important;transition:all .2s ease}
+body[data-page] .side-nav a:hover,body[data-page] .side-nav button:hover{background:rgba(100,31,52,.09)!important;transform:translateX(-3px)}
+body[data-page] .side-nav a.active,body[data-page] .side-nav a[aria-current="page"]{background:linear-gradient(110deg,#641f34,#421323)!important;color:#fff!important;box-shadow:0 8px 18px rgba(66,19,35,.16)!important}
+body[data-page] .welcome-panel{padding:24px 28px!important;border-radius:22px!important;background:linear-gradient(112deg,rgba(255,255,255,.97),rgba(250,241,225,.96))!important}
+body[data-page] .welcome-panel h2{font-size:clamp(20px,2.2vw,28px)!important;color:#641f34!important}
+body[data-page] .stat-card{border-radius:20px!important;min-height:122px}
+body[data-page] .stat-card strong{font-size:clamp(25px,2.8vw,34px)!important}
+body[data-page] .content-card{overflow:hidden;border-radius:22px!important;background:rgba(255,255,255,.94)!important;box-shadow:0 12px 30px rgba(53,18,31,.055)!important}
+body[data-page] .card-heading{padding:20px 22px!important;background:linear-gradient(110deg,rgba(250,244,233,.95),rgba(255,255,255,.98))!important;border-bottom:1px solid rgba(181,148,73,.2)!important}
+body[data-page] .card-heading h3{font-size:17px!important;color:#641f34!important}
+body[data-page] .card-body{padding:20px 22px!important}
+body[data-page] .toolbar input,body[data-page] .toolbar select{min-height:44px!important;border-radius:12px!important;background:#fffdfa!important}
+body[data-page] table{border-collapse:separate!important;border-spacing:0!important;width:100%}
+body[data-page] th{background:#f8f0e4!important;color:#641f34!important;font-weight:900}
+body[data-page] th,body[data-page] td{padding:12px 13px!important;border-bottom:1px solid rgba(181,148,73,.16)!important}
+body[data-page] tr:hover td{background:rgba(250,244,233,.55)!important}
+@media(max-width:900px){body[data-page] .topbar{position:relative;top:0;flex-wrap:wrap;gap:12px;width:calc(100% - 20px);margin:10px auto 16px!important}body[data-page] .page-shell{padding:0 10px 30px!important}body[data-page] .sidebar{border-radius:18px!important}body[data-page] .workspace{min-width:0}body[data-page] .card-body{padding:14px!important}}
+@media(max-width:640px){body.min-h-screen>header>div{align-items:flex-start!important;flex-direction:column!important}body.min-h-screen>main{padding-left:14px!important;padding-right:14px!important;padding-top:18px!important}.panel{padding:17px!important;border-radius:18px!important}.profile-hero{align-items:flex-start!important;flex-wrap:wrap}.mobile-nav,.profile-nav{gap:7px!important}.nav-link,.profile-nav a{font-size:11px;padding:9px 7px!important}}
+@media(prefers-reduced-motion:reduce){#content{animation:none!important}}
