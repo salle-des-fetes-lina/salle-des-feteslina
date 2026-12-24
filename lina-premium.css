@@ -128,3 +128,89 @@ main .panel{backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* LINA PREMIUM v2 — clearer hierarchy, stronger imagery, calmer booking flow */
+:root{
+ --lina-surface:rgba(255,253,249,.94);
+ --lina-shadow-soft:0 14px 38px rgba(53,18,31,.075);
+}
+body{letter-spacing:0}
+body>header{border-bottom:1px solid rgba(181,148,73,.25);backdrop-filter:blur(18px) saturate(135%)}
+body>header>div{min-height:76px}
+body>header a{text-decoration:none}
+#hero-section{padding-top:clamp(42px,6vw,76px);padding-bottom:clamp(48px,6vw,78px)}
+#hero-section .relative.z-10{max-width:880px}
+#hero-section h1{line-height:1.28}
+#hero-section .hero-anim-4{font-size:clamp(14px,1.4vw,17px);line-height:2}
+#hero-section .hero-anim-5 a{min-height:48px;justify-content:center}
+#hero-section .hero-anim-5 a:first-child{box-shadow:0 12px 28px rgba(100,31,52,.22),inset 0 1px rgba(255,255,255,.18)}
+#hero-section .hero-anim-5 a:nth-child(2){box-shadow:0 8px 22px rgba(53,18,31,.08)}
+.reveal-card{transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.reveal-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(53,18,31,.10)}
+#tour-360,#gallery,#quick-booking,#faq,#reviews,#location{position:relative}
+#tour-360>div:first-child,#quick-booking>div:first-child,#faq>div:first-child,#reviews>div:first-child,#location .text-center{max-width:780px;margin-left:auto;margin-right:auto}
+#tour-360 h2,#gallery h2,#quick-booking h2,#faq h2,#reviews h2,#location h2{
+ line-height:1.45;text-wrap:balance
+}
+#tour-360 h2:after,#quick-booking h2:after,#faq h2:after,#reviews h2:after{
+ content:"";display:block;width:62px;height:3px;border-radius:99px;
+ background:linear-gradient(90deg,var(--lina-gold),var(--lina-wine));
+ margin:12px auto 0;opacity:.8
+}
+#tour-360 .reveal-card,#quick-booking .reveal-card,#location .reveal-card{
+ border-radius:26px;box-shadow:var(--lina-shadow-soft);padding:clamp(16px,2.5vw,26px)
+}
+#tour-360-viewport{box-shadow:0 16px 38px rgba(25,10,18,.18);border-radius:20px}
+.tour-scene-btn{min-height:42px}
+#gallery{background-color:rgba(251,246,236,.76)}
+#gallery-grid article{border-radius:20px;box-shadow:0 8px 24px rgba(53,18,31,.07)}
+#gallery-grid article>div:first-child{height:clamp(190px,18vw,245px)}
+#gallery-grid article>div:last-child{padding:16px}
+#gallery-grid h3{font-size:14px;line-height:1.6}
+#gallery-grid p{line-height:1.8}
+.gallery-filter-btn{min-height:40px;padding-inline:17px}
+#quick-booking .reveal-card{border-color:rgba(181,148,73,.36)}
+#quick-booking #booking-form{gap:15px}
+#quick-booking #booking-form label{display:block;font-weight:800;line-height:1.8}
+#quick-booking #booking-form input,#quick-booking #booking-form select,#quick-booking #booking-form textarea{
+ min-height:48px;padding:11px 13px;font-size:14px
+}
+#quick-booking #booking-form button[type="submit"]{
+ min-height:52px;border-radius:15px;background:linear-gradient(120deg,#762b45,#421323);
+ box-shadow:0 12px 26px rgba(66,19,35,.2);font-size:14px
+}
+#quick-calendar-grid{gap:7px}
+#quick-calendar-grid button{border-radius:12px;min-height:46px;font-weight:800}
+#selected-date-slots{padding:14px;background:rgba(251,246,236,.8);border:1px solid var(--lina-line)}
+#faq details{padding:17px 19px;border:1px solid rgba(181,148,73,.28);background:var(--lina-surface);box-shadow:0 6px 18px rgba(53,18,31,.035)}
+#faq details[open]{border-color:rgba(181,148,73,.62);box-shadow:0 12px 26px rgba(53,18,31,.07)}
+#faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.8}
+#faq summary::marker{color:var(--lina-gold)}
+#faq details p{line-height:2}
+#reviews .grid.grid-cols-3>div{border-radius:18px;box-shadow:0 8px 22px rgba(53,18,31,.055)}
+#reviews-list>*{padding:17px!important;border:1px solid var(--lina-line);background:var(--lina-surface);box-shadow:0 7px 20px rgba(53,18,31,.045)}
+#location iframe{display:block;min-height:300px}
+#bottom-links{background:linear-gradient(180deg,#fffdf9,#f8f0e4);padding-top:48px;padding-bottom:42px}
+#bottom-links a[aria-label]{width:58px;height:58px;box-shadow:0 8px 20px rgba(53,18,31,.07)}
+#floating-whatsapp-btn{width:58px;height:58px;border:2px solid rgba(255,255,255,.8);box-shadow:0 12px 28px rgba(25,120,75,.28)}
+#auth-modal>div{max-height:calc(100dvh - 28px);overflow-y:auto}
+#auth-modal button,#receipt-modal button{min-height:42px}
+@media(max-width:640px){
+ body>header>div{min-height:68px}
+ #hero-section{padding-top:34px;padding-bottom:42px}
+ #hero-section .hero-anim-1{max-width:100%;font-size:10px;line-height:1.8}
+ #hero-section h1{font-size:clamp(30px,9vw,42px)}
+ #hero-section .hero-anim-4{font-size:13px;line-height:1.9}
+ #hero-section .hero-anim-5{gap:9px}
+ #hero-section .hero-anim-5 a{width:100%;max-width:360px}
+ #tour-360,#quick-booking,#faq,#reviews{padding-top:34px;padding-bottom:34px}
+ #tour-360 .reveal-card,#quick-booking .reveal-card,#location .reveal-card{padding:13px;border-radius:19px}
+ #tour-360-viewport{height:260px}
+ #gallery-grid article>div:first-child{height:220px}
+ #quick-calendar-grid{gap:5px}
+ #quick-calendar-grid button{min-height:40px;font-size:12px}
+ #faq details{padding:14px}
+ #location iframe{min-height:250px}
+ #floating-whatsapp-btn{width:54px;height:54px}
+}
