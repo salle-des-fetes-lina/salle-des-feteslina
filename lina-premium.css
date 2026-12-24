@@ -439,3 +439,45 @@ body.min-h-screen:not([data-page]) .filter-btn.active{background:linear-gradient
  body[data-page] .side-nav{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* LINA ADMIN — improve statistic number contrast and readability */
+body[data-page] .stat-card strong,
+body[data-page] .stat-card.wine strong,
+body[data-page] .stat-card.gold strong,
+body[data-page] .stat-card.rose strong{
+  color:var(--lina-wine)!important;
+  font-size:clamp(29px,3vw,38px)!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums;
+  text-shadow:none!important;
+}
+body[data-page] .stat-card p{
+  color:#594348!important;
+  font-weight:800!important;
+}
+body[data-page] .stat-card .stat-icon{
+  color:var(--lina-gold)!important;
+  background:rgba(185,154,77,.10)!important;
+  border-color:var(--lina-border)!important;
+}
+body[data-page] .visitor-stat strong{
+  color:var(--lina-wine)!important;
+  font-size:clamp(24px,2.2vw,30px)!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+  font-variant-numeric:tabular-nums;
+  text-shadow:none!important;
+}
+body[data-page] .visitor-stat span{
+  display:block;
+  color:#66565a!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.6!important;
+}
+@media(max-width:640px){
+  body[data-page] .stat-card strong{font-size:clamp(25px,7vw,32px)!important}
+  body[data-page] .visitor-stat strong{font-size:24px!important}
+}
