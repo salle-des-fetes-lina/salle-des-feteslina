@@ -1638,6 +1638,17 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
 <link rel="stylesheet" href="lina-premium.css?v=8">
 </head>
 <body class="min-h-screen flex flex-col platform-grid-bg">
+    <!-- LINA opening intro: oversized brand mark, then reveal the venue -->
+    <div id="lina-intro" class="lina-intro" role="status" aria-label="مرحباً بكم في قاعة الحفلات لينا">
+      <div class="lina-intro-content">
+        <div class="lina-intro-mark">
+          <img src="685714026_1339510734905002_1325819566736331605_n.jpg" alt="شعار قاعة الحفلات لينا">
+        </div>
+        <div class="lina-intro-name">قاعة الحفلات لينا</div>
+        <div class="lina-intro-subtitle">Salle des Fêtes Lina</div>
+        <div class="lina-intro-line"></div>
+      </div>
+    </div>
 
     <!-- مؤشر تقدم التمرير العلوي -->
     <div id="scroll-progress-bar" class="fixed top-0 right-0 left-0 h-1 z-50 bg-gradient-to-l from-burgundy via-gold to-burgundy origin-right scale-x-0 transition-transform duration-150"></div>
@@ -5194,5 +5205,23 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
 })();
 </script>
 
+<script>
+/* LINA INTRO — reveal the existing venue homepage after the brand mark. */
+(function () {
+  var intro = document.getElementById('lina-intro');
+  if (!intro) return;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    intro.remove();
+    return;
+  }
+  document.documentElement.classList.add('lina-intro-active');
+  window.setTimeout(function () {
+    intro.classList.add('lina-intro-leave');
+    document.documentElement.classList.remove('lina-intro-active');
+    window.setTimeout(function () { intro.remove(); }, 1050);
+  }, 2350);
+})();
+</script>
 </body>
 </html>
