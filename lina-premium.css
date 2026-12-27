@@ -243,3 +243,55 @@ body>header a{text-decoration:none}
 @media(prefers-reduced-motion:reduce){
   #header-logo-img,#hero-logo-img{animation:none!important;will-change:auto}
 }
+
+
+/* LINA cinematic interaction system — subtle, elegant and brand-safe */
+@keyframes linaRiseIn{
+  from{opacity:0;transform:translate3d(0,22px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes linaSoftGlow{
+  0%,100%{box-shadow:0 8px 22px rgba(53,18,31,.07),0 0 0 rgba(181,148,73,0)}
+  50%{box-shadow:0 14px 30px rgba(53,18,31,.11),0 0 18px rgba(181,148,73,.12)}
+}
+@keyframes linaGoldSweep{
+  0%{background-position:200% 0}
+  100%{background-position:-200% 0}
+}
+body>header{animation:linaRiseIn .7s cubic-bezier(.2,.75,.25,1) both}
+#hero-section .hero-anim-1{animation:heroFadeUp .7s cubic-bezier(.22,1,.36,1) .08s both}
+#hero-section .hero-anim-2{animation:heroFadeUp .8s cubic-bezier(.22,1,.36,1) .16s both}
+#hero-section .hero-anim-3{animation:heroFadeUp .8s cubic-bezier(.22,1,.36,1) .24s both}
+#hero-section .hero-anim-4{animation:heroFadeUp .85s cubic-bezier(.22,1,.36,1) .32s both}
+#hero-section .hero-anim-5{animation:heroFadeUp .9s cubic-bezier(.22,1,.36,1) .4s both}
+.reveal-card,.content-card,.stat-card,.booking-admin-card,.panel,.booking-card{
+  transition:transform .32s cubic-bezier(.2,.75,.25,1),box-shadow .32s ease,border-color .32s ease,filter .32s ease;
+}
+.reveal-card:hover,.content-card:hover,.stat-card:hover,.booking-admin-card:hover,.booking-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 16px 34px rgba(53,18,31,.11),0 0 0 1px rgba(181,148,73,.10);
+}
+button:not(:disabled),a[role="button"],.gold-btn,.glass-btn,.top-link,.nav-link{
+  position:relative;overflow:hidden;
+}
+button:not(:disabled)::after,.gold-btn::after,.glass-btn::after,.top-link::after,.nav-link::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(110deg,transparent 15%,rgba(255,255,255,.23) 48%,transparent 78%);
+  background-size:220% 100%;background-position:200% 0;
+  transition:opacity .25s ease;
+}
+button:not(:disabled):hover::after,.gold-btn:hover::after,.glass-btn:hover::after,.top-link:hover::after,.nav-link:hover::after{
+  opacity:1;animation:linaGoldSweep .8s ease forwards;
+}
+.topbar,.sidebar,#login-panel,#profile-view,.welcome-panel{
+  animation:linaRiseIn .65s cubic-bezier(.2,.75,.25,1) both;
+}
+.stat-card:nth-child(2),.content-card:nth-child(2),.booking-admin-card:nth-child(2){animation-delay:.07s}
+.stat-card:nth-child(3),.content-card:nth-child(3),.booking-admin-card:nth-child(3){animation-delay:.14s}
+.stat-card:nth-child(4),.content-card:nth-child(4),.booking-admin-card:nth-child(4){animation-delay:.21s}
+@media(prefers-reduced-motion:reduce){
+  body>header,#hero-section .hero-anim-1,#hero-section .hero-anim-2,#hero-section .hero-anim-3,
+  #hero-section .hero-anim-4,#hero-section .hero-anim-5,.topbar,.sidebar,#login-panel,#profile-view,
+  .welcome-panel,.stat-card,.content-card,.booking-admin-card{animation:none!important}
+  button:not(:disabled):hover::after,.gold-btn:hover::after,.glass-btn:hover::after{animation:none!important}
+}
