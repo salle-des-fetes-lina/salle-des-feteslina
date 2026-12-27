@@ -525,3 +525,57 @@ body>header a:not(:has(img)):focus-visible::after{transform:scaleX(1)}
     animation:none!important;will-change:auto!important
   }
 }
+
+
+/* LINA PERFORMANCE PASS — preserve the visual identity while reducing startup and paint work */
+/* Keep the page beneath the opening screen idle until the intro has finished. */
+html.lina-intro-active body > *:not(#lina-intro),
+html.lina-intro-active body > *:not(#lina-intro) *{
+  animation-play-state:paused!important;
+}
+
+/* Prefer compositor-friendly opacity/transform motion over repeated blur and shadow paints. */
+.reveal-card{
+  transition:opacity .55s var(--lina-ease),transform .55s var(--lina-ease),border-color .25s ease!important;
+  filter:none!important;
+}
+html.js-ready .reveal-card:not(.is-visible){filter:none!important;transform:translate3d(0,18px,0) scale(.99)}
+html.js-ready .reveal-card.is-visible{filter:none!important;transform:translate3d(0,0,0) scale(1)}
+
+@keyframes linaIntroArrival{
+  from{opacity:0;transform:translate3d(0,18px,0) scale(.97)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@keyframes linaIntroLogoPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.025)}
+}
+@keyframes linaIntroExit{
+  from{opacity:1;visibility:visible;transform:scale(1)}
+  to{opacity:0;visibility:hidden;transform:scale(1.02)}
+}
+
+/* Keep the cinematic feel, but make the continuous effects lighter. */
+#hero-bg-photo{animation-duration:32s!important;will-change:auto!important}
+#hero-section .royal-aurora-layer{animation-duration:26s!important;will-change:auto!important}
+#hero-section .bg-orb-animated{animation-duration:20s!important;will-change:auto!important}
+#hero-sparkles-layer .bg-sparkle{will-change:auto!important}
+#hero-section .hero-anim-1,
+#hero-section .hero-anim-2,
+#hero-section .hero-anim-3,
+#hero-section .hero-anim-4,
+#hero-section .hero-anim-5{will-change:auto!important}
+#tour-360,#gallery,#quick-booking,#faq,#reviews,#location{
+  animation:none!important;
+}
+#hero-section .hero-anim-3 .hero-gradient-word{animation:none!important;filter:none!important}
+#hero-section .hero-anim-5 a::after{animation:none!important;display:none!important}
+
+@media(max-width:700px){
+  #hero-bg-photo{animation:none!important;transform:none!important}
+  #hero-section .royal-aurora-layer{animation:none!important}
+  #hero-section .bg-orb-animated{animation:none!important}
+  #hero-sparkles-layer .bg-sparkle{animation-duration:11s!important}
+  .lina-intro-mark{animation:none!important}
+  .lina-intro-line{animation:none!important}
+}
