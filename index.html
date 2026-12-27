@@ -2071,30 +2071,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 <p class="text-[10px] text-espresso/65 mt-3">بعد التحويل، يرجى إرسال صورة وصل الدفع عبر واتساب إلى <strong dir="ltr">0552062320</strong>. يتم تأكيد الحجز بعد مراجعة الإدارة.</p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="reveal-card bg-white rounded-3xl p-5 border border-gold/30 shadow-sm">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="font-extrabold text-burgundy text-base">اختر يوماً متاحاً من التقويم</h3>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="changeQuickCalendarMonth(-1)" class="w-8 h-8 rounded-lg bg-cream text-burgundy font-black" aria-label="الشهر السابق">‹</button>
-                            <span id="calendar-month-label" class="text-xs font-bold text-gold min-w-24 text-center"></span>
-                            <button type="button" onclick="changeQuickCalendarMonth(1)" class="w-8 h-8 rounded-lg bg-cream text-burgundy font-black" aria-label="الشهر التالي">›</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-espresso/60 mb-2">
-                        <div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div>
-                    </div>
-                    <div id="quick-calendar-grid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
-                    <div class="flex flex-wrap gap-3 text-[10px] font-bold text-espresso/70 mt-3">
-                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ml-1"></span>متاح</span>
-                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 ml-1"></span>محجوز</span>
-                        <span><span class="inline-block w-2.5 h-2.5 rounded-full bg-gold ml-1"></span>اختيارك</span>
-                    </div>
-                    <div id="selected-date-slots" class="mt-3 p-3 rounded-xl bg-cream border border-gold/25 text-xs text-espresso" aria-live="polite">
-                        اختر يوماً من التقويم لعرض حالة الحجز.
-                    </div>
-                </div>
-
+            <div class="grid grid-cols-1 gap-6">
                 <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="reveal-card bg-white rounded-3xl p-5 border border-gold/30 shadow-sm space-y-3.5">
                     <h3 class="font-extrabold text-burgundy text-base">بيانات طلب الحجز</h3>
 
@@ -2676,7 +2653,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 user_id: authUser?.id || null
             };
             const { error } = await client.from('bookings').insert(payload);
-            if (error?.code === '23505') throw new Error('هذا التاريخ محجوز بالفعل. اختر تاريخاً آخر من التقويم.');
+            if (error?.code === '23505') throw new Error('هذا اليوم محجوز بالفعل. يرجى اختيار تاريخ آخر.');
             if (error) throw error;
         }
 
@@ -4284,6 +4261,29 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
 
             const todayLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
             if (date < todayLocal) { showToast('لا يمكن اختيار تاريخ سابق'); return; }
+
+            // تحقق مباشر من تواريخ الإدارة المحجوزة قبل إنشاء الطلب.
+            const availabilityClient = getSupabaseClient();
+            if (!availabilityClient) {
+                showToast('تعذر التحقق من توفر التاريخ حالياً. حاول مرة أخرى بعد الاتصال بقاعدة البيانات.');
+                return;
+            }
+            try {
+                const { data: blockedDate, error: availabilityError } = await availabilityClient
+                    .from('booking_availability')
+                    .select('event_date')
+                    .eq('event_date', date)
+                    .maybeSingle();
+                if (availabilityError) throw availabilityError;
+                if (blockedDate) {
+                    showToast('هذا اليوم محجوز بالفعل، يرجى اختيار تاريخ آخر.');
+                    return;
+                }
+            } catch (availabilityError) {
+                console.warn('LINA booking date check:', availabilityError);
+                showToast('تعذر التحقق من توفر التاريخ حالياً. لم يتم إرسال طلب الحجز؛ حاول مرة أخرى.');
+                return;
+            }
 
             const booking = {
                 ref: 'LINA-' + String(Math.floor(100000 + Math.random() * 900000)),
