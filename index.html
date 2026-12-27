@@ -1766,9 +1766,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         <span>ابدأ الآن بحجز موعد فرحك</span>
                         <span class="group-hover:-translate-x-1 transition-transform">←</span>
                     </a>
-                    <a href="#tour-360" class="px-6 py-3.5 rounded-2xl bg-white border-2 border-gold text-burgundy text-sm sm:text-base font-extrabold hover:bg-gold/10 hover:-translate-y-0.5 transition-all duration-300 shadow-sm">
-                        أو استكشف القاعة بجولة 360°
-                    </a>
+                    
                 </div>
 
                 <!-- شريط استكمال الحجز المحفوظ (يظهر عند وجود حجز) -->
@@ -1818,11 +1816,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         <!-- بطاقات المزايا والخدمات الأساسية بنمط المنصة -->
         <section class="max-w-6xl mx-auto px-4 pb-12">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <a href="#tour-360" class="reveal-card interactive-card bg-white/95 rounded-2xl p-5 border border-gold/30 shadow-xs hover:border-burgundy">
-                    <div class="w-10 h-10 rounded-xl bg-burgundy/10 text-burgundy flex items-center justify-center text-lg font-extrabold mb-3">360°</div>
-                    <h3 class="font-extrabold text-burgundy text-sm mb-1">جولة افتراضية 360°</h3>
-                    <p class="text-xs text-espresso/75">تصفح القاعة والمنصة والضيافة التفاعلية من هاتفك قبل الزيارة.</p>
-                </a>
+                
 
                 <a href="#gallery" class="reveal-card interactive-card bg-white/95 rounded-2xl p-5 border border-gold/30 shadow-xs hover:border-burgundy" style="transition-delay: 80ms;">
                     <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center text-lg font-extrabold mb-3">🍽️</div>
@@ -1845,86 +1839,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
         </section>
 
         <!-- قسم الجولة الافتراضية التفاعلية 360 درجة -->
-        <section id="tour-360" class="max-w-5xl mx-auto px-4 py-10">
-            <div class="text-center mb-6">
-                <div class="inline-block px-3.5 py-1 rounded-full bg-burgundy/10 text-burgundy text-xs font-extrabold mb-2">
-                    360° VIRTUAL TOUR • معاينة تفاعلية
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-black text-burgundy mb-2">جولة افتراضية 360° داخل قاعة لينا</h2>
-                <p class="text-xs sm:text-sm text-espresso/80 max-w-2xl mx-auto">
-                    اسحب بالماوس أو بإصبعك لتغيير زاوية النظر بـ 360 درجة، أو اختر مشهداً من القاعة والضيافة لمعاينته بانسيابية.
-                </p>
-            </div>
-
-            <div class="reveal-card bg-white rounded-3xl p-4 sm:p-6 border border-gold/40 shadow-md space-y-4">
-                <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
-                    <button type="button" data-tour-scene="0" onclick="selectTourScene(0, this)" class="tour-scene-btn px-4 py-2 rounded-full bg-burgundy text-white shadow-xs transition">
-                        القاعة الرئيسية والمنصة
-                    </button>
-                    <button type="button" data-tour-scene="1" onclick="selectTourScene(1, this)" class="tour-scene-btn px-4 py-2 rounded-full bg-cream border border-gold/40 text-burgundy hover:bg-gold/15 transition">
-                        الاستقبال والسلطات
-                    </button>
-                    <button type="button" data-tour-scene="2" onclick="selectTourScene(2, this)" class="tour-scene-btn px-4 py-2 rounded-full bg-cream border border-gold/40 text-burgundy hover:bg-gold/15 transition">
-                        مائدة الضيافة والأطباق
-                    </button>
-                    <button type="button" data-tour-scene="3" onclick="selectTourScene(3, this)" class="tour-scene-btn px-4 py-2 rounded-full bg-cream border border-gold/40 text-burgundy hover:bg-gold/15 transition">
-                        التحليات وفريق الطهاة
-                    </button>
-                </div>
-
-                <div
-                    id="tour-360-viewport"
-                    class="relative w-full h-72 sm:h-96 rounded-2xl overflow-hidden border-2 border-gold/50 bg-espresso select-none cursor-grab active:cursor-grabbing touch-none"
-                >
-                    <div id="tour-360-pano-track" class="absolute inset-y-0 -left-[35%] w-[170%] flex transition-transform duration-150 ease-out will-change-transform">
-                        <div class="relative w-1/2 h-full shrink-0 overflow-hidden">
-                            <img id="tour-360-img-a" src="482214325_1015131987342880_3628823189970929011_n.jpg" alt="جولة 360 درجة في قاعة الحفلات لينا" class="w-full h-full object-cover pointer-events-none">
-                            <canvas id="tour-360-canvas-a" class="hidden w-full h-full object-cover pointer-events-none"></canvas>
-                        </div>
-                        <div class="relative w-1/2 h-full shrink-0 overflow-hidden border-r border-gold/30">
-                            <img id="tour-360-img-b" src="WhatsApp Image 2026-11-01 at 4.46.14PM.jpeg" alt="امتداد المشهد في جولة 360 درجة" class="w-full h-full object-cover pointer-events-none">
-                            <canvas id="tour-360-canvas-b" class="hidden w-full h-full object-cover pointer-events-none"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="relative z-10 p-3 flex items-center justify-between gap-2 pointer-events-none">
-                        <span class="px-3 py-1 rounded-full bg-burgundy/85 text-gold-light text-[11px] font-extrabold backdrop-blur-xs">
-                            360° • <span id="tour-360-angle-readout" dir="ltr">0°</span>
-                        </span>
-                        <span id="tour-360-scene-label" class="px-3 py-1 rounded-full bg-espresso/80 text-white text-[11px] font-bold backdrop-blur-xs">
-                            القاعة الرئيسية والمنصة • بئر توتة
-                        </span>
-                    </div>
-
-                    <div class="absolute bottom-3 inset-x-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
-                        <span class="px-3 py-1 rounded-xl bg-black/55 text-white text-[11px]">
-                            اسحب يميناً أو يساراً لاستكشاف الزوايا
-                        </span>
-                        <button type="button" id="tour-360-zoom-btn" onclick="toggleTourZoom()" class="pointer-events-auto px-3 py-1 rounded-xl bg-white/95 text-burgundy text-[11px] font-extrabold shadow">
-                            تكبير المشهد
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="stepTourAngle(-35)" class="px-3.5 py-2 rounded-xl bg-cream border border-gold/40 text-burgundy text-xs font-extrabold hover:bg-gold/15 transition">
-                            ↺ يسار
-                        </button>
-                        <button type="button" onclick="stepTourAngle(35)" class="px-3.5 py-2 rounded-xl bg-cream border border-gold/40 text-burgundy text-xs font-extrabold hover:bg-gold/15 transition">
-                            يمين ↻
-                        </button>
-                        <button type="button" onclick="resetTourView()" class="px-3.5 py-2 rounded-xl bg-cream border border-gold/40 text-espresso text-xs font-bold hover:bg-gold/15 transition">
-                            إعادة ضبط
-                        </button>
-                    </div>
-
-                    <button id="tour-360-auto-btn" type="button" onclick="toggleTourAutoRotate()" class="px-4 py-2 rounded-xl bg-gold text-white text-xs font-extrabold shadow-xs hover:opacity-95 transition">
-                        تشغيل الدوران التلقائي 360°
-                    </button>
-                </div>
-            </div>
-        </section>
+        
 
         <!-- قسم معرض القاعة والضيافة -->
         <section id="gallery" class="damask-bg py-12 px-4 border-y border-gold/30">
