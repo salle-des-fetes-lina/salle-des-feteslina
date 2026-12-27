@@ -2031,6 +2031,24 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                         </div>
                     </div>
 
+                    <section class="rounded-2xl border border-gold/40 bg-cream/70 p-4 space-y-3" aria-labelledby="booking-terms-title">
+                        <div>
+                            <h4 id="booking-terms-title" class="font-extrabold text-burgundy text-sm">ملاحظات وشروط الحجز</h4>
+                            <p class="text-[10px] text-espresso/65 mt-1">يرجى قراءة جميع الشروط قبل إرسال طلب الحجز.</p>
+                        </div>
+                        <ol class="list-decimal pr-5 space-y-2 text-[11px] leading-6 text-espresso">
+                            <li><strong>دفع العربون:</strong> يتم دفع العربون عن طريق رقم الحساب الموجود، مع إرسال دليل الدفع عبر واتساب إلى إدارة القاعة.</li>
+                            <li><strong>إكمال المبلغ:</strong> يجب التقرب من القاعة قبل موعد الحفل بـ 20 يوماً لإكمال المبلغ الإجمالي للقاعة.</li>
+                            <li><strong>البوراك:</strong> غير مشمول في المبلغ الإجمالي، ويُحتسب بسعر 30 دج للحبة الواحدة.</li>
+                            <li><strong>مبلغ الضمان:</strong> يتم دفع مبلغ ضمان قدره 20,000 دج مع إكمال المبلغ الإجمالي للقاعة.</li>
+                            <li><strong>السلامة:</strong> يُمنع منعاً باتاً رمي الرصاص أو استعمال الألعاب النارية.</li>
+                        </ol>
+                        <label for="booking-terms-accepted" class="flex items-start gap-2.5 rounded-xl border border-gold/35 bg-white p-3 cursor-pointer">
+                            <input id="booking-terms-accepted" name="booking_terms_accepted" type="checkbox" required value="yes" class="mt-1 h-4 w-4 accent-[#5D0D18] shrink-0">
+                            <span class="text-xs font-bold text-burgundy leading-6">أقرّ بأنني قرأت ملاحظات وشروط الحجز الخمسة وأوافق عليها.</span>
+                        </label>
+                    </section>
+
                     <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 leading-relaxed">
                         تنبيه هام: يرجى تأكيد طلب الحجز عبر الدفع الإلكتروني للعربون وإرسال إثبات الدفع عبر واتساب إلى <strong>0552062320</strong>.
                     </div>
@@ -2565,6 +2583,9 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                 shift: booking.shift,
                 status: 'بانتظار إرسال دليل العربون',
                 guest_count: booking.guestCount,
+                terms_accepted: booking.termsAccepted === true,
+                terms_accepted_at: booking.termsAcceptedAt || null,
+                terms_version: booking.termsVersion || null,
                 user_id: authUser?.id || null
             };
             const { error } = await client.from('bookings').insert(payload);
@@ -4140,6 +4161,13 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
         async function handleBookingSubmit(event) {
             event.preventDefault();
 
+            const termsCheckbox = document.getElementById('booking-terms-accepted');
+            if (!termsCheckbox?.checked) {
+                termsCheckbox?.focus();
+                showToast('يجب قراءة شروط الحجز والموافقة عليها قبل إرسال الطلب.');
+                return;
+            }
+
             // لا نطلب تسجيل الدخول عند تصفح الموقع؛ المصادقة مطلوبة فقط لإرسال الحجز.
             const authClient = getSupabaseClient();
             let activeSession = null;
@@ -4208,6 +4236,9 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
                 eventType,
                 shift,
                 guestCount,
+                termsAccepted: true,
+                termsAcceptedAt: new Date().toISOString(),
+                termsVersion: '2026-12-27-v1',
                 status: 'بانتظار إرسال دليل العربون'
             };
 
