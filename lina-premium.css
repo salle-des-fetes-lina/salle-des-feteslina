@@ -428,3 +428,100 @@ body>header a:not(:has(img)):focus-visible::after{transform:scaleX(1)}
   }
   html.js-ready .reveal-card:not(.is-visible){opacity:1!important}
 }
+
+
+/* LINA CINEMATIC MOTION — inspired by the reference site's layered animated scenes */
+#hero-section{perspective:1000px}
+#hero-section .royal-aurora-layer{
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(181,148,73,.22),transparent 38%),
+    radial-gradient(ellipse at 82% 72%,rgba(100,31,52,.17),transparent 42%);
+  animation:linaAuroraDrift 18s ease-in-out infinite alternate;
+  will-change:transform,opacity;
+}
+@keyframes linaAuroraDrift{
+  0%{transform:translate3d(-1.5%,0,0) scale(1);opacity:.65}
+  50%{transform:translate3d(1.5%,-1.2%,0) scale(1.06);opacity:1}
+  100%{transform:translate3d(-.5%,1.2%,0) scale(1.02);opacity:.78}
+}
+#hero-bg-photo{
+  animation:linaHeroPhoto 24s ease-in-out infinite alternate;
+  transform-origin:center;
+  will-change:transform;
+}
+@keyframes linaHeroPhoto{
+  from{transform:scale(1.015) translate3d(0,0,0)}
+  to{transform:scale(1.09) translate3d(0,-1.2%,0)}
+}
+#hero-section .bg-orb-animated{
+  animation:linaOrbTravel 13s ease-in-out infinite alternate;
+  will-change:transform;
+}
+#hero-section .bg-orb-animated[style*="animation-delay"]{animation-duration:16s}
+@keyframes linaOrbTravel{
+  0%{transform:translate3d(0,0,0) scale(.92);opacity:.48}
+  50%{transform:translate3d(18px,-22px,0) scale(1.08);opacity:.82}
+  100%{transform:translate3d(-12px,14px,0) scale(1);opacity:.58}
+}
+#hero-sparkles-layer .bg-sparkle{
+  animation:linaSparkleRise var(--spark-dur,7s) ease-in-out var(--spark-delay,0s) infinite;
+  will-change:transform,opacity;
+}
+@keyframes linaSparkleRise{
+  0%{transform:translate3d(0,18px,0) scale(.55);opacity:0}
+  25%{opacity:.85}
+  75%{opacity:.65}
+  100%{transform:translate3d(var(--drift-x,12px),-58px,0) scale(1.12);opacity:0}
+}
+#hero-section .hero-anim-1,#hero-section .hero-anim-2,
+#hero-section .hero-anim-3,#hero-section .hero-anim-4,
+#hero-section .hero-anim-5{will-change:transform,opacity}
+#hero-section .hero-anim-3 .hero-gradient-word{
+  display:inline-block;
+  background-size:220% 100%;
+  animation:linaGoldSweep 5.5s ease-in-out infinite;
+}
+@keyframes linaGoldSweep{
+  0%,100%{background-position:100% 50%;filter:brightness(1)}
+  50%{background-position:0 50%;filter:brightness(1.16)}
+}
+#hero-section .hero-anim-5 a{
+  position:relative;isolation:isolate;overflow:hidden;
+}
+#hero-section .hero-anim-5 a::after{
+  content:"";position:absolute;inset:-40% auto -40% -65%;width:42%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  transform:skewX(-18deg);animation:linaButtonSheen 6s ease-in-out infinite;
+  pointer-events:none;z-index:-1;
+}
+@keyframes linaButtonSheen{
+  0%,62%{left:-65%;opacity:0}
+  70%{opacity:1}
+  88%,100%{left:130%;opacity:0}
+}
+#gallery-grid article,#gallery-grid a,#gallery-grid button{transform:translateZ(0)}
+#gallery-grid article:hover,#gallery-grid a:hover,#gallery-grid button:hover{
+  transform:translateY(-7px);
+  box-shadow:0 20px 42px rgba(53,18,31,.16);
+}
+#gallery-grid article img,#gallery-grid a img,#gallery-grid button img{
+  transition:transform .9s cubic-bezier(.2,.78,.22,1),filter .6s ease;
+}
+#gallery-grid article:hover img,#gallery-grid a:hover img,#gallery-grid button:hover img{
+  transform:scale(1.075);filter:saturate(1.12);
+}
+#tour-360,#gallery,#quick-booking,#faq,#reviews,#location{
+  animation:linaSectionAmbient 14s ease-in-out infinite alternate;
+}
+@keyframes linaSectionAmbient{
+  from{box-shadow:0 8px 26px rgba(53,18,31,.025)}
+  to{box-shadow:0 16px 36px rgba(181,148,73,.075)}
+}
+@media(prefers-reduced-motion:reduce){
+  #hero-section .royal-aurora-layer,#hero-bg-photo,#hero-section .bg-orb-animated,
+  #hero-sparkles-layer .bg-sparkle,#hero-section .hero-anim-3 .hero-gradient-word,
+  #hero-section .hero-anim-5 a::after,
+  #tour-360,#gallery,#quick-booking,#faq,#reviews,#location{
+    animation:none!important;will-change:auto!important
+  }
+}
