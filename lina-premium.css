@@ -579,3 +579,85 @@ html.js-ready .reveal-card.is-visible{filter:none!important;transform:translate3
   .lina-intro-mark{animation:none!important}
   .lina-intro-line{animation:none!important}
 }
+
+
+/* LINA VISUAL UPGRADE — make the existing venue photo visible and give controls a premium glass finish */
+/* Existing hero image retained; only the pale veil above it is softened. */
+#hero-bg-photo{
+  opacity:.96!important;
+  filter:saturate(1.08) contrast(1.035);
+}
+#hero-section > .absolute.inset-0.bg-gradient-to-b{
+  background-image:linear-gradient(
+    180deg,
+    rgba(251,246,236,.48) 0%,
+    rgba(251,246,236,.38) 48%,
+    rgba(251,246,236,.56) 100%
+  )!important;
+}
+/* Richer layered CTAs, inspired by the reference site's glossy animated controls. */
+#hero-section .hero-anim-5 a{
+  min-height:56px;
+  border-radius:17px!important;
+  isolation:isolate;
+  overflow:hidden;
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,filter .28s ease,border-color .28s ease!important;
+}
+#hero-section .hero-anim-5 a:first-child{
+  color:#fffaf0!important;
+  border:1px solid rgba(234,216,173,.68);
+  background:linear-gradient(125deg,#8b3854 0%,#641f34 48%,#35121f 100%)!important;
+  box-shadow:0 13px 30px rgba(53,18,31,.28),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(20,5,12,.18)!important;
+}
+#hero-section .hero-anim-5 a:nth-child(2){
+  color:#542033!important;
+  border:1px solid rgba(181,148,73,.72)!important;
+  background:linear-gradient(135deg,rgba(255,253,248,.92),rgba(234,216,173,.72))!important;
+  box-shadow:0 11px 26px rgba(53,18,31,.12),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+#hero-section .hero-anim-5 a:hover{
+  transform:translateY(-4px) scale(1.018)!important;
+  filter:brightness(1.06) saturate(1.08);
+}
+#hero-section .hero-anim-5 a:active{transform:translateY(-1px) scale(.985)!important}
+#hero-section .hero-anim-5 a::before,
+button:not(:disabled)::before,.gold-btn::before,.glass-btn::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),transparent 42%,rgba(181,148,73,.08));
+  opacity:.9;z-index:-1;
+}
+#hero-section .hero-anim-5 a::after{
+  z-index:1!important;display:block!important;opacity:0;
+  background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.42) 48%,transparent 76%)!important;
+  animation:none!important;transition:opacity .25s ease;
+}
+#hero-section .hero-anim-5 a:hover::after{
+  opacity:1;animation:linaGoldSweep .85s ease forwards!important;
+}
+/* Give the rest of the site's controls a tactile, dimensional finish without changing their meaning or color. */
+button:not(:disabled),a[role="button"],.top-link,.nav-link,.side-nav a,.side-nav button,
+.booking-actions button,.tour-scene-btn,.gallery-filter-btn{
+  border-radius:14px;
+  box-shadow:0 5px 14px rgba(53,18,31,.09),inset 0 1px 0 rgba(255,255,255,.24);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,filter .24s ease!important;
+}
+button:not(:disabled):hover,a[role="button"]:hover,.top-link:hover,.nav-link:hover,
+.side-nav a:hover,.side-nav button:hover,.booking-actions button:hover,
+.tour-scene-btn:hover,.gallery-filter-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 23px rgba(53,18,31,.15),inset 0 1px 0 rgba(255,255,255,.32);
+  filter:brightness(1.035);
+}
+button:not(:disabled):active,a[role="button"]:active{
+  transform:translateY(0) scale(.985);
+  box-shadow:0 3px 9px rgba(53,18,31,.12);
+}
+@media(max-width:700px){
+  #hero-bg-photo{filter:saturate(1.04) contrast(1.02)}
+  #hero-section .hero-anim-5 a{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){
+  #hero-section .hero-anim-5 a,button:not(:disabled),a[role="button"]{transition:none!important}
+}
