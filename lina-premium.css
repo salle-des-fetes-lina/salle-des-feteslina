@@ -214,3 +214,32 @@ body>header a{text-decoration:none}
  #location iframe{min-height:250px}
  #floating-whatsapp-btn{width:54px;height:54px}
 }
+
+
+/* LINA brand mark animation — decorative only; original logo artwork is unchanged */
+#header-logo-img{
+  transform-origin:center;
+  animation:linaHeaderLogoFloat 5.5s ease-in-out infinite,
+            linaLogoGoldGlow 4.8s ease-in-out infinite;
+  will-change:transform,filter;
+}
+#hero-logo-img{
+  transform-origin:center;
+  animation:linaHeroLogoShimmer 5.2s ease-in-out infinite;
+  will-change:filter,transform;
+}
+@keyframes linaHeaderLogoFloat{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-2px) scale(1.025)}
+}
+@keyframes linaLogoGoldGlow{
+  0%,100%{filter:drop-shadow(0 0 1px rgba(181,148,73,.12))}
+  50%{filter:drop-shadow(0 0 7px rgba(181,148,73,.42))}
+}
+@keyframes linaHeroLogoShimmer{
+  0%,100%{filter:drop-shadow(0 0 1px rgba(181,148,73,.12))}
+  50%{filter:drop-shadow(0 0 8px rgba(181,148,73,.38))}
+}
+@media(prefers-reduced-motion:reduce){
+  #header-logo-img,#hero-logo-img{animation:none!important;will-change:auto}
+}
