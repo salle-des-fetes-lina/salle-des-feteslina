@@ -497,7 +497,7 @@ function sendAdminBookingReceiptWhatsApp(id){
  if(status!=='مؤكد'){alert('لا يمكن إنشاء الوصل قبل تأكيد الحجز من الإدارة.');return}
  if(!name||!phone||!date){alert('أكمل اسم الزبون ورقم الهاتف وتاريخ المناسبة أولاً.');return}
  if(!Number.isFinite(total)||total<=0||!Number.isFinite(deposit)||deposit<=0||deposit>total){alert('أدخل السعر الإجمالي والعربون المستلم بشكل صحيح ثم احفظ التعديلات.');return}
- let waPhone=phone.replace(/\\D/g,'');
+ let waPhone=phone.replace(/\D/g,'');
  if(waPhone.startsWith('0'))waPhone='213'+waPhone.slice(1);else if(!waPhone.startsWith('213'))waPhone='213'+waPhone;
  if(waPhone.length<11){alert('رقم هاتف الزبون غير صالح لواتساب.');return}
  const remaining=Math.max(0,total-deposit);
