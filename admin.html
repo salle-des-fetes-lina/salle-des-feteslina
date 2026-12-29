@@ -237,12 +237,31 @@ async function verifySession(){
  else if(ADMIN_PAGE==='visitors'||ADMIN_PAGE==='analytics'){await loadVisitors();}
 }
 async function login(){
- el('login-error').textContent='';
- const {data,error}=await client.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});
- if(error){el('login-error').textContent='تعذر تسجيل الدخول: '+error.message;return}
- if(data.user?.app_metadata?.role!=='admin'){await client.auth.signOut();el('login-error').textContent='الحساب لا يملك صلاحية الإدارة.';return}
- await verifySession();
+ const errorBox=el('login-error');
+ const button=document.querySelector('#login-panel button');
+ if(errorBox)errorBox.textContent='';
+ const email=el('email')?.value?.trim()||'';
+ const password=el('password')?.value||'';
+ if(!email||!password){if(errorBox)errorBox.textContent='أدخل البريد الإلكتروني وكلمة المرور أولاً.';return}
+ if(typeof supabase==='undefined'||!client){if(errorBox)errorBox.textContent='تعذر تحميل خدمة تسجيل الدخول. حدّث الصفحة وحاول مجدداً.';return}
+ if(button){button.disabled=true;button.textContent='جارٍ التحقق من بيانات الدخول...'}
+ try{
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){if(errorBox)errorBox.textContent='تعذر تسجيل الدخول: '+(error.message||'تحقق من البريد وكلمة المرور.');return}
+  if(data.user?.app_metadata?.role!=='admin'){
+   await client.auth.signOut();
+   if(errorBox)errorBox.textContent='تم تسجيل الدخول، لكن هذا الحساب لا يملك صلاحية الإدارة. اطلب من مالك النظام تفعيل صلاحية المدير.';
+   return;
+  }
+  await verifySession();
+ }catch(err){
+  console.error('LINA admin login failed:',err);
+  if(errorBox)errorBox.textContent='حدث خطأ أثناء تسجيل الدخول: '+(err?.message||'خطأ غير معروف')+'. تحقق من اتصال الإنترنت ثم أعد المحاولة.';
+ }finally{
+  if(button){button.disabled=false;button.textContent='دخول إلى لوحة الإدارة'}
+ }
 }
+window.login=login;
 async function logout(){await client.auth.signOut();customers=[];el('dashboard').classList.add('hidden');el('login-panel').classList.remove('hidden');el('logout').classList.add('hidden')}
 async function loadCustomers(){
  el('status').textContent='جارٍ تحميل بيانات الحسابات...';
