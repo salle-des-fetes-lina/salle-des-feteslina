@@ -506,17 +506,15 @@ function sendAdminBookingReceiptWhatsApp(id){
  const fmt=n=>new Intl.NumberFormat('fr-DZ').format(n)+' دج';
  const msg='مرحباً '+name+'، نرسل لكم وصل الحجز الخاص بكم من قاعة الحفلات لينا. تاريخ المناسبة: '+date+'، نوع المناسبة: '+type+'، المبلغ الإجمالي: '+fmt(total)+'، العربون: '+fmt(deposit)+'، المتبقي: '+fmt(remaining)+'. حمّلوا وصل الحجز المرفق. شكراً لثقتكم بنا.';
  const waUrl='https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg);
- const win=window.open('about:blank','_blank');
- if(!win){alert('اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
  const data={id:b.id,ref:b.ref||b.booking_number||('LINA-'+b.id),name,phone,date,type,shift,guests,total,deposit,remaining};
  const saveAndSend=async dataUrl=>{
   try{
    const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
    const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
    pdf.save(filename);
-   win.location.href=waUrl;
-   alert('تم تحميل وصل PDF. في واتساب أرفق الملف الذي تم تحميله ثم أرسله للزبون يدوياً.');
-  }catch(err){try{win.close()}catch(_){}console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
+   alert('تم إنشاء وتحميل وصل PDF. سيتم فتح واتساب الآن؛ أرفق الملف الذي تم تحميله ثم أرسله للزبون يدوياً.');
+   window.location.assign(waUrl);
+  }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
  };
  let template=localStorage.getItem('lina_dolisoft_template_pdf_v1');
  if(template){saveAndSend(template);return}
@@ -526,7 +524,7 @@ function sendAdminBookingReceiptWhatsApp(id){
   if(file.type!=='application/pdf'){alert('اختر ملف PDF الأصلي من DOLISOFT.');return}
   const reader=new FileReader();
   reader.onload=()=>{try{localStorage.setItem('lina_dolisoft_template_pdf_v1',reader.result)}catch(e){alert('تعذر حفظ القالب في هذا المتصفح. أعد المحاولة أو اختر الملف عند كل استخدام.')}saveAndSend(reader.result)};
-  reader.onerror=()=>{alert('تعذر قراءة ملف PDF.');try{win.close()}catch(_){}};
+  reader.onerror=()=>{alert('تعذر قراءة ملف PDF.');};
   reader.readAsDataURL(file);
  };
  input.click();
