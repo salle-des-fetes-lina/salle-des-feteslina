@@ -502,15 +502,15 @@ function sendAdminBookingReceiptWhatsApp(id){
  if(waPhone.length<11){alert('رقم هاتف الزبون غير صالح لواتساب.');return}
  const remaining=Math.max(0,total-deposit);
  const fmt=n=>new Intl.NumberFormat('fr-DZ').format(n)+' دج';
- const msg='مرحباً '+name+'، نرسل لكم وصل الحجز الخاص بكم من قاعة الحفلات لينا. تاريخ المناسبة: '+date+'، نوع المناسبة: '+type+'، المبلغ الإجمالي: '+fmt(total)+'، العربون: '+fmt(deposit)+'، المتبقي: '+fmt(remaining)+'. حمّلوا وصل الحجز المرفق. شكراً لثقتكم بنا.';
- const waUrl='https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg);
+ const msg='';
+ const waUrl='https://wa.me/'+waPhone;
  const data={id:b.id,ref:b.ref||b.booking_number||('LINA-'+b.id),name,phone,date,type,shift,guests,total,deposit,remaining};
  const saveAndSend=async dataUrl=>{
   try{
    const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
    const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
    pdf.save(filename);
-   alert('تم إنشاء وصل PDF الأصلي وتحميله. سيتم فتح محادثة واتساب مباشرة مع رقم الزبون؛ أرفق ملف الوصل من مجلد التنزيلات ثم أرسله.');
+   alert('تم إنشاء وصل PDF وتحميله. ستُفتح محادثة الزبون مباشرة برسالة فارغة. أرفق ملف الوصل من التنزيلات واضغط إرسال.');
    window.location.assign(waUrl);
   }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
  };
