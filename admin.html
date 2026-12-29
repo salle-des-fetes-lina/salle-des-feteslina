@@ -126,7 +126,7 @@ body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
   <h2>مرحباً بعودتك</h2><p class="text-xs text-gray-500">سجّل الدخول بحساب الإدارة المعتمد للوصول إلى لوحة التحكم.</p>
   <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" dir="ltr"></label>
   <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" dir="ltr"></label>
-  <button onclick="login()">دخول إلى لوحة الإدارة</button><p id="login-error" class="text-xs text-red-700 mt-3"></p>
+  <button id="admin-login-button" type="button" onclick="window.loginAdminNow()">دخول إلى لوحة الإدارة</button><p id="login-error" class="text-xs text-red-700 mt-3"></p>
  </section>
  <section id="dashboard" class="hidden">
   <aside class="sidebar">
@@ -282,6 +282,11 @@ async function login(){
  }
 }
 window.login=login;
+window.loginAdminNow=()=>{try{login()}catch(err){console.error('Admin login click failed:',err);const box=el('login-error');if(box)box.textContent='تعذر تشغيل زر الدخول: '+(err?.message||'خطأ في الصفحة');}};
+document.addEventListener('DOMContentLoaded',()=>{
+ const btn=el('admin-login-button');
+ if(btn)btn.addEventListener('click',window.loginAdminNow);
+});
 async function logout(){await client.auth.signOut();customers=[];el('dashboard').classList.add('hidden');el('login-panel').classList.remove('hidden');el('logout').classList.add('hidden')}
 async function loadCustomers(){
  el('status').textContent='جارٍ تحميل بيانات الحسابات...';
