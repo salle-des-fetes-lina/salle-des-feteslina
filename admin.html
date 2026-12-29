@@ -420,7 +420,9 @@ function renderAdminBookings(){
     '<label>السعر الإجمالي (دج)<input id="bk-total-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.total_amount??'')+'"></label>'+
     '<label>العربون (دج)<input id="bk-deposit-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.deposit_amount??'')+'"></label>'+
     '<label style="grid-column:1/-1">ملاحظات الإدارة<textarea id="bk-notes-'+b.id+'" rows="2" maxlength="2000">'+esc(b.notes||'')+'</textarea></label>'+
-   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiasync function buildDolisoftReceiptPdf(templateDataUrl, data){
+    '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button></div></article>';
+  }).join('');
+}
  if(!window.pdfjsLib||!window.jspdf?.jsPDF)throw new Error('مكتبات إنشاء PDF لم تُحمّل. حدّث الصفحة وحاول مجدداً.');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  await document.fonts.ready;
@@ -525,7 +527,6 @@ function sendAdminBookingReceiptWhatsApp(id){
   reader.readAsDataURL(file);
  };
  input.click();
-}s"><button onclick="window.print()">طباعة / حفظ PDF</button><a class="gold" href="'+waUrl+'" target="_blank" rel="noopener">فتح واتساب للزبون</a></div></html>');w.document.close();
 }
 async function saveAdminBooking(id){
  const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
