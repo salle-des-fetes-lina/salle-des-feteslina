@@ -497,41 +497,44 @@ function sendAdminBookingReceiptWhatsApp(id){
  if(status!=='مؤكد'){alert('لا يمكن إنشاء الوصل قبل تأكيد الحجز من الإدارة.');return}
  if(!name||!phone||!date){alert('أكمل اسم الزبون ورقم الهاتف وتاريخ المناسبة أولاً.');return}
  if(!Number.isFinite(total)||total<=0||!Number.isFinite(deposit)||deposit<=0||deposit>total){alert('أدخل السعر الإجمالي والعربون المستلم بشكل صحيح ثم احفظ التعديلات.');return}
- let waPhone=phone.replace(/\D/g,'');
+ let waPhone=phone.replace(/\\D/g,'');
  if(waPhone.startsWith('0'))waPhone='213'+waPhone.slice(1);else if(!waPhone.startsWith('213'))waPhone='213'+waPhone;
  if(waPhone.length<11){alert('رقم هاتف الزبون غير صالح لواتساب.');return}
  const remaining=Math.max(0,total-deposit);
- const fmt=n=>new Intl.NumberFormat('fr-DZ').format(n)+' دج';
- const msg='';
  const waUrl='https://wa.me/'+waPhone;
  const data={id:b.id,ref:b.ref||b.booking_number||('LINA-'+b.id),name,phone,date,type,shift,guests,total,deposit,remaining};
- const saveAndSend=async dataUrl=>{
+ const shareOrFallback=async pdf=>{
   try{
-   const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
    const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
    const pdfBlob=pdf.output('blob');
    if(!pdfBlob||pdfBlob.size<1000)throw new Error('ملف PDF الناتج فارغ أو لم يكتمل إنشاؤه.');
+   const file=new File([pdfBlob],filename,{type:'application/pdf'});
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:'وصل الحجز - قاعة الحفلات لينا'});
+    return;
+   }
    const fileUrl=URL.createObjectURL(pdfBlob);
-   const downloadLink=document.createElement('a');
-   downloadLink.href=fileUrl;
-   downloadLink.download=filename;
-   downloadLink.style.display='none';
-   document.body.appendChild(downloadLink);
-   downloadLink.click();
-   downloadLink.remove();
-   alert('تم تجهيز وصل PDF وبدء تحميله. بعد إغلاق هذه الرسالة ستُفتح محادثة الزبون برسالة فارغة. أرفق ملف الوصل من التنزيلات ثم اضغط إرسال.');
-   setTimeout(()=>{window.location.href=waUrl;},1200);
+   const a=document.createElement('a');a.href=fileUrl;a.download=filename;
+   document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(fileUrl),60000);
-  }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
+   window.open(waUrl,'_blank','noopener');
+   alert('هذا المتصفح لا يدعم إرفاق الملفات مباشرة من الموقع. تم تحميل الوصل وفتح محادثة الزبون؛ أرفق الملف يدوياً من التنزيلات.');
+  }catch(err){
+   if(err?.name==='AbortError')return;
+   console.error(err);
+   alert('تعذر مشاركة الوصل: '+(err?.message||err));
+  }
  };
  const templateUrl='https://salle-des-fetes-lina.github.io/salle-des-feteslina/assets/dolisoft-template.pdf';
  fetch(templateUrl,{cache:'no-store'}).then(response=>{
   if(!response.ok)throw new Error('تعذر تحميل قالب الوصل الأصلي من الموقع ('+response.status+').');
   return response.arrayBuffer();
- }).then(buffer=>saveAndSend(new Uint8Array(buffer))).catch(err=>{
-  console.error(err);
-  alert('تعذر تحميل قالب DOLISOFT: '+(err?.message||err)+'\\nتحقق من نشر ملف القالب في GitHub Pages ثم أعد المحاولة.');
- });
+ }).then(buffer=>buildDolisoftReceiptPdf(new Uint8Array(buffer),data))
+   .then(shareOrFallback)
+   .catch(err=>{
+    console.error(err);
+    alert('تعذر إنشاء الوصل: '+(err?.message||err)+'\\nتحقق من نشر ملف القالب الأصلي ثم أعد المحاولة.');
+   });
  } catch(err) {
   console.error('LINA receipt button failed:',err);
   alert('تعذر تشغيل زر الوصل: '+(err?.message||'خطأ غير معروف'));
