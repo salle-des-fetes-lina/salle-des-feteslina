@@ -113,6 +113,8 @@ body[data-page="analytics"] #visitors .visitor-stats{display:grid!important}
 
 </style>
 <link rel="stylesheet" href="lina-premium.css?v=8">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body data-page="home">
 <header class="topbar">
@@ -374,8 +376,64 @@ function renderAdminBookings(){
     '<label>السعر الإجمالي (دج)<input id="bk-total-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.total_amount??'')+'"></label>'+
     '<label>العربون (دج)<input id="bk-deposit-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.deposit_amount??'')+'"></label>'+
     '<label style="grid-column:1/-1">ملاحظات الإدارة<textarea id="bk-notes-'+b.id+'" rows="2" maxlength="2000">'+esc(b.notes||'')+'</textarea></label>'+
-   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button><button class="glass-btn danger" onclick="deleteAdminBooking('+b.id+')">حذف الحجز</button></div></article>';
- }).join('');
+   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiasync function buildDolisoftReceiptPdf(templateDataUrl, data){
+ if(!window.pdfjsLib||!window.jspdf?.jsPDF)throw new Error('مكتبات إنشاء PDF لم تُحمّل. حدّث الصفحة وحاول مجدداً.');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ await document.fonts.ready;
+ const raw=atob(templateDataUrl.split(',')[1]);
+ const bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+ const page=await pdf.getPage(1);
+ const viewport=page.getViewport({scale:1020/612});
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+ const ctx=canvas.getContext('2d');
+ await page.render({canvasContext:ctx,viewport}).promise;
+ const sx=canvas.width/1020,sy=canvas.height/1320;
+ const rect=(x,y,w,h)=>{ctx.save();ctx.fillStyle='#fff';ctx.fillRect(x*sx,y*sy,w*sx,h*sy);ctx.restore()};
+ const txt=(text,x,y,size=14,opts={})=>{
+  ctx.save();ctx.fillStyle=opts.color||'#111';ctx.font=(opts.bold?'700 ':'400 ')+(size*sx)+'px Cairo, Arial, sans-serif';
+  ctx.textAlign=opts.align||'left';ctx.textBaseline='alphabetic';ctx.direction=opts.direction||'rtl';
+  ctx.fillText(String(text??''),x*sx,y*sy,opts.maxWidth?opts.maxWidth*sx:undefined);ctx.restore();
+ };
+ const money=n=>new Intl.NumberFormat('fr-FR').format(Number(n)||0)+' DA';
+ const dateText=String(data.date||'').slice(0,10);
+ const niceDate=dateText?(()=>{const d=new Date(dateText+'T12:00:00');return Number.isNaN(d.getTime())?dateText:d.toLocaleDateString('fr-FR')} )():'';
+ const ref=String(data.ref||('LINA-'+data.id));
+ const today=new Date().toLocaleDateString('fr-FR');
+ // Replace only the variable values; the original DOLISOFT page remains the background.
+ rect(360,264,300,25);txt('N° '+ref+' · '+today,510,282,14,{align:'center',direction:'ltr',bold:true});
+ rect(428,296,164,22);txt('CONFIRMÉE',510,312,12,{align:'center',direction:'ltr',bold:true});
+ rect(119,362,382,107);
+ txt(data.name,130,386,16,{bold:true,direction:'rtl'});
+ txt('Tél : '+data.phone,130,405,13,{bold:true,direction:'ltr'});
+ rect(519,362,381,107);
+ txt('Réf : '+ref,890,380,12,{align:'right',direction:'ltr'});
+ txt(data.type||'Événement',890,400,14,{align:'right',bold:true});
+ txt(niceDate,890,422,13,{align:'right',direction:'ltr',bold:true});
+ txt('Horaires : '+(data.shift||'À confirmer'),890,443,12,{align:'right',direction:'ltr'});
+ txt('Salle : Salle des Fêtes Lina — '+(data.guests||'—')+' personnes',890,464,12,{align:'right',direction:'ltr'});
+ rect(119,516,782,40);
+ txt(money(data.total),248,543,18,{align:'center',bold:true,direction:'ltr'});
+ txt(money(data.deposit),509,543,18,{align:'center',bold:true,direction:'ltr'});
+ txt(money(data.remaining),771,543,18,{align:'center',bold:true,direction:'ltr'});
+ rect(119,599,782,46);
+ txt('Location salle « Salle des Fêtes Lina »',128,619,12,{direction:'ltr'});
+ txt('Capacité '+(data.guests||'—')+' personnes',128,638,11,{direction:'ltr'});
+ txt(money(data.total),890,625,12,{align:'right',bold:true,direction:'ltr'});
+ rect(119,686,782,59);
+ txt('Acompte à la confirmation',128,705,12,{direction:'ltr'});
+ txt(money(data.deposit),770,705,12,{align:'right',bold:true,direction:'ltr'});
+ txt('Payé',840,705,12,{align:'center',bold:true,direction:'rtl'});
+ txt('Solde — à régler',128,734,12,{direction:'ltr'});
+ txt(money(data.remaining),770,734,12,{align:'right',bold:true,direction:'ltr'});
+ txt(data.remaining===0?'Payé':'À payer',840,734,12,{align:'center',bold:true,direction:'rtl'});
+ const {jsPDF}=window.jspdf;
+ const out=new jsPDF({orientation:'portrait',unit:'pt',format:'letter',compress:true});
+ out.addImage(canvas.toDataURL('image/jpeg',0.97),'JPEG',0,0,612,792,undefined,'FAST');
+ out.setProperties({title:'BON DE RÉSERVATION - '+ref,subject:'Salle des Fêtes Lina'});
+ return out;
 }
 function sendAdminBookingReceiptWhatsApp(id){
  const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
@@ -389,19 +447,41 @@ function sendAdminBookingReceiptWhatsApp(id){
  const guests=val('guests')||b.guest_count||'';
  const total=val('total')!==''?Number(val('total')):Number(b.total_amount);
  const deposit=val('deposit')!==''?Number(val('deposit')):Number(b.deposit_amount);
- if(status!=='مؤكد'){alert('لا يمكن إرسال الوصل قبل تأكيد الحجز من الإدارة.');return}
+ if(status!=='مؤكد'){alert('لا يمكن إنشاء الوصل قبل تأكيد الحجز من الإدارة.');return}
  if(!name||!phone||!date){alert('أكمل اسم الزبون ورقم الهاتف وتاريخ المناسبة أولاً.');return}
  if(!Number.isFinite(total)||total<=0||!Number.isFinite(deposit)||deposit<=0||deposit>total){alert('أدخل السعر الإجمالي والعربون المستلم بشكل صحيح ثم احفظ التعديلات.');return}
- let waPhone=phone.replace(/\\D/g,'');
+ let waPhone=phone.replace(/\D/g,'');
  if(waPhone.startsWith('0'))waPhone='213'+waPhone.slice(1);else if(!waPhone.startsWith('213'))waPhone='213'+waPhone;
  if(waPhone.length<11){alert('رقم هاتف الزبون غير صالح لواتساب.');return}
  const remaining=Math.max(0,total-deposit);
  const fmt=n=>new Intl.NumberFormat('fr-DZ').format(n)+' دج';
- const escHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
- const msg='مرحباً '+name+'، نرسل لكم وصل الحجز الخاص بكم من قاعة الحفلات لينا. تاريخ المناسبة: '+date+'، نوع المناسبة: '+type+'، المبلغ الإجمالي: '+fmt(total)+'، العربون: '+fmt(deposit)+'، المتبقي: '+fmt(remaining)+'. يرجى الاطلاع على ملف الوصل المرفق. شكراً لثقتكم بنا.';
+ const msg='مرحباً '+name+'، نرسل لكم وصل الحجز الخاص بكم من قاعة الحفلات لينا. تاريخ المناسبة: '+date+'، نوع المناسبة: '+type+'، المبلغ الإجمالي: '+fmt(total)+'، العربون: '+fmt(deposit)+'، المتبقي: '+fmt(remaining)+'. حمّلوا وصل الحجز المرفق. شكراً لثقتكم بنا.';
  const waUrl='https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg);
- const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
- w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BON DE RÉSERVATION - Salle des Fêtes Lina</title><style>body{font-family:Arial,sans-serif;background:#f7f2e9;color:#35131f;margin:0;padding:24px}.sheet{max-width:780px;margin:auto;background:#fff;padding:34px;border:2px solid #b8944b}.head{text-align:center;border-bottom:2px solid #b8944b;padding-bottom:18px}.head h1{margin:0;color:#641b35}.head p{margin:8px}.ref{text-align:left;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cell{border:1px solid #e6d9c1;padding:12px;border-radius:8px}.cell small{display:block;color:#806b70;margin-bottom:6px}.money{margin-top:20px;width:100%;border-collapse:collapse}.money td,.money th{border:1px solid #d8c69f;padding:12px;text-align:right}.actions{display:flex;gap:12px;justify-content:center;margin:22px auto;flex-wrap:wrap}.actions a,.actions button{border:0;border-radius:8px;padding:13px 18px;background:#641b35;color:white;text-decoration:none;font-weight:bold;cursor:pointer}.actions .gold{background:#b8944b;color:#32131e}.note{margin-top:22px;font-size:13px;line-height:1.9}@media print{body{background:white;padding:0}.sheet{border:1px solid #b8944b}.actions{display:none}}</style><div class="sheet"><header class="head"><h1>قاعة الحفلات لينا</h1><p>Salle des Fêtes Lina — Birtouta, Alger</p><h2>BON DE RÉSERVATION</h2></header><div class="ref">رقم الحجز: '+escHtml(b.ref||b.id)+'</div><div class="grid"><div class="cell"><small>اسم ولقب الزبون</small><strong>'+escHtml(name)+'</strong></div><div class="cell"><small>رقم الهاتف</small><strong dir="ltr">'+escHtml(phone)+'</strong></div><div class="cell"><small>تاريخ المناسبة</small><strong>'+escHtml(date)+'</strong></div><div class="cell"><small>نوع المناسبة</small><strong>'+escHtml(type)+'</strong></div><div class="cell"><small>الفترة</small><strong>'+escHtml(shift)+'</strong></div><div class="cell"><small>عدد المدعوين</small><strong>'+escHtml(guests)+'</strong></div></div><table class="money"><tr><th>البيان</th><th>المبلغ</th></tr><tr><td>المبلغ الإجمالي للقاعة</td><td>'+fmt(total)+'</td></tr><tr><td>العربون المستلم</td><td>'+fmt(deposit)+'</td></tr><tr><td>المبلغ المتبقي</td><td>'+fmt(remaining)+'</td></tr></table><div class="note">يُعد هذا الوصل خاصاً بالحجز المذكور أعلاه. يرجى الاحتفاظ به وتقديمه عند التواصل مع إدارة قاعة الحفلات لينا.</div><div class="note">إمضاء وختم الإدارة: ____________________</div></div><div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><a class="gold" href="'+waUrl+'" target="_blank" rel="noopener">فتح واتساب للزبون</a></div></html>');w.document.close();
+ const win=window.open('about:blank','_blank');
+ if(!win){alert('اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
+ const data={id:b.id,ref:b.ref||b.booking_number||('LINA-'+b.id),name,phone,date,type,shift,guests,total,deposit,remaining};
+ const saveAndSend=async dataUrl=>{
+  try{
+   const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
+   const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
+   pdf.save(filename);
+   win.location.href=waUrl;
+   alert('تم تحميل وصل PDF. في واتساب أرفق الملف الذي تم تحميله ثم أرسله للزبون يدوياً.');
+  }catch(err){try{win.close()}catch(_){}console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
+ };
+ let template=localStorage.getItem('lina_dolisoft_template_pdf_v1');
+ if(template){saveAndSend(template);return}
+ const input=document.createElement('input');input.type='file';input.accept='application/pdf';
+ input.onchange=()=>{
+  const file=input.files?.[0];if(!file){try{win.close()}catch(_){}return}
+  if(file.type!=='application/pdf'){alert('اختر ملف PDF الأصلي من DOLISOFT.');try{win.close()}catch(_){}return}
+  const reader=new FileReader();
+  reader.onload=()=>{try{localStorage.setItem('lina_dolisoft_template_pdf_v1',reader.result)}catch(e){alert('تعذر حفظ القالب في هذا المتصفح. أعد المحاولة أو اختر الملف عند كل استخدام.')}saveAndSend(reader.result)};
+  reader.onerror=()=>{alert('تعذر قراءة ملف PDF.');try{win.close()}catch(_){}};
+  reader.readAsDataURL(file);
+ };
+ input.click();
+}s"><button onclick="window.print()">طباعة / حفظ PDF</button><a class="gold" href="'+waUrl+'" target="_blank" rel="noopener">فتح واتساب للزبون</a></div></html>');w.document.close();
 }
 async function saveAdminBooking(id){
  const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
