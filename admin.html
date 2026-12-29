@@ -509,20 +509,8 @@ function sendAdminBookingReceiptWhatsApp(id){
   try{
    const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
    const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
-   const pdfBlob=pdf.output('blob');
-   const pdfFile=new File([pdfBlob],filename,{type:'application/pdf'});
-   const shareData={files:[pdfFile],title:'وصل حجز قاعة لينا',text:msg};
-   if(navigator.canShare&&navigator.canShare({files:[pdfFile]})&&navigator.share){
-    try{
-     await navigator.share(shareData);
-     return;
-    }catch(shareError){
-     if(shareError?.name==='AbortError')return;
-     console.warn('مشاركة PDF المباشرة غير متاحة، سيتم استخدام التحميل وواتساب.',shareError);
-    }
-   }
    pdf.save(filename);
-   alert('تم إنشاء وصل PDF الأصلي وتحميله. سيتم فتح واتساب على رقم الزبون؛ أرفق ملف الوصل الذي تم تحميله ثم أرسله.');
+   alert('تم إنشاء وصل PDF الأصلي وتحميله. سيتم فتح محادثة واتساب مباشرة مع رقم الزبون؛ أرفق ملف الوصل من مجلد التنزيلات ثم أرسله.');
    window.location.assign(waUrl);
   }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
  };
