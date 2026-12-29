@@ -522,8 +522,8 @@ function sendAdminBookingReceiptWhatsApp(id){
  if(template){saveAndSend(template);return}
  const input=document.createElement('input');input.type='file';input.accept='application/pdf';
  input.onchange=()=>{
-  const file=input.files?.[0];if(!file){try{win.close()}catch(_){}return}
-  if(file.type!=='application/pdf'){alert('اختر ملف PDF الأصلي من DOLISOFT.');try{win.close()}catch(_){}return}
+  const file=input.files?.[0];if(!file)return
+  if(file.type!=='application/pdf'){alert('اختر ملف PDF الأصلي من DOLISOFT.');return}
   const reader=new FileReader();
   reader.onload=()=>{try{localStorage.setItem('lina_dolisoft_template_pdf_v1',reader.result)}catch(e){alert('تعذر حفظ القالب في هذا المتصفح. أعد المحاولة أو اختر الملف عند كل استخدام.')}saveAndSend(reader.result)};
   reader.onerror=()=>{alert('تعذر قراءة ملف PDF.');try{win.close()}catch(_){}};
