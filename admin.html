@@ -374,8 +374,34 @@ function renderAdminBookings(){
     '<label>السعر الإجمالي (دج)<input id="bk-total-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.total_amount??'')+'"></label>'+
     '<label>العربون (دج)<input id="bk-deposit-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.deposit_amount??'')+'"></label>'+
     '<label style="grid-column:1/-1">ملاحظات الإدارة<textarea id="bk-notes-'+b.id+'" rows="2" maxlength="2000">'+esc(b.notes||'')+'</textarea></label>'+
-   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn danger" onclick="deleteAdminBooking('+b.id+')">حذف الحجز</button></div></article>';
+   '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button><button class="glass-btn danger" onclick="deleteAdminBooking('+b.id+')">حذف الحجز</button></div></article>';
  }).join('');
+}
+function sendAdminBookingReceiptWhatsApp(id){
+ const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
+ const val=k=>el('bk-'+k+'-'+id)?.value??'';
+ const name=val('name').trim()||b.customer_name||'';
+ const phone=val('phone').trim()||b.phone||'';
+ const date=val('date')||b.event_date||'';
+ const type=val('type')||b.event_type||'';
+ const shift=val('shift')||b.shift||'';
+ const status=val('status')||b.status||'';
+ const guests=val('guests')||b.guest_count||'';
+ const total=val('total')!==''?Number(val('total')):Number(b.total_amount);
+ const deposit=val('deposit')!==''?Number(val('deposit')):Number(b.deposit_amount);
+ if(status!=='مؤكد'){alert('لا يمكن إرسال الوصل قبل تأكيد الحجز من الإدارة.');return}
+ if(!name||!phone||!date){alert('أكمل اسم الزبون ورقم الهاتف وتاريخ المناسبة أولاً.');return}
+ if(!Number.isFinite(total)||total<=0||!Number.isFinite(deposit)||deposit<=0||deposit>total){alert('أدخل السعر الإجمالي والعربون المستلم بشكل صحيح ثم احفظ التعديلات.');return}
+ let waPhone=phone.replace(/\\D/g,'');
+ if(waPhone.startsWith('0'))waPhone='213'+waPhone.slice(1);else if(!waPhone.startsWith('213'))waPhone='213'+waPhone;
+ if(waPhone.length<11){alert('رقم هاتف الزبون غير صالح لواتساب.');return}
+ const remaining=Math.max(0,total-deposit);
+ const fmt=n=>new Intl.NumberFormat('fr-DZ').format(n)+' دج';
+ const escHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const msg='مرحباً '+name+'، نرسل لكم وصل الحجز الخاص بكم من قاعة الحفلات لينا. تاريخ المناسبة: '+date+'، نوع المناسبة: '+type+'، المبلغ الإجمالي: '+fmt(total)+'، العربون: '+fmt(deposit)+'، المتبقي: '+fmt(remaining)+'. يرجى الاطلاع على ملف الوصل المرفق. شكراً لثقتكم بنا.';
+ const waUrl='https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg);
+ const w=window.open('','_blank');if(!w){alert('اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
+ w.document.open();w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BON DE RÉSERVATION - Salle des Fêtes Lina</title><style>body{font-family:Arial,sans-serif;background:#f7f2e9;color:#35131f;margin:0;padding:24px}.sheet{max-width:780px;margin:auto;background:#fff;padding:34px;border:2px solid #b8944b}.head{text-align:center;border-bottom:2px solid #b8944b;padding-bottom:18px}.head h1{margin:0;color:#641b35}.head p{margin:8px}.ref{text-align:left;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cell{border:1px solid #e6d9c1;padding:12px;border-radius:8px}.cell small{display:block;color:#806b70;margin-bottom:6px}.money{margin-top:20px;width:100%;border-collapse:collapse}.money td,.money th{border:1px solid #d8c69f;padding:12px;text-align:right}.actions{display:flex;gap:12px;justify-content:center;margin:22px auto;flex-wrap:wrap}.actions a,.actions button{border:0;border-radius:8px;padding:13px 18px;background:#641b35;color:white;text-decoration:none;font-weight:bold;cursor:pointer}.actions .gold{background:#b8944b;color:#32131e}.note{margin-top:22px;font-size:13px;line-height:1.9}@media print{body{background:white;padding:0}.sheet{border:1px solid #b8944b}.actions{display:none}}</style><div class="sheet"><header class="head"><h1>قاعة الحفلات لينا</h1><p>Salle des Fêtes Lina — Birtouta, Alger</p><h2>BON DE RÉSERVATION</h2></header><div class="ref">رقم الحجز: '+escHtml(b.ref||b.id)+'</div><div class="grid"><div class="cell"><small>اسم ولقب الزبون</small><strong>'+escHtml(name)+'</strong></div><div class="cell"><small>رقم الهاتف</small><strong dir="ltr">'+escHtml(phone)+'</strong></div><div class="cell"><small>تاريخ المناسبة</small><strong>'+escHtml(date)+'</strong></div><div class="cell"><small>نوع المناسبة</small><strong>'+escHtml(type)+'</strong></div><div class="cell"><small>الفترة</small><strong>'+escHtml(shift)+'</strong></div><div class="cell"><small>عدد المدعوين</small><strong>'+escHtml(guests)+'</strong></div></div><table class="money"><tr><th>البيان</th><th>المبلغ</th></tr><tr><td>المبلغ الإجمالي للقاعة</td><td>'+fmt(total)+'</td></tr><tr><td>العربون المستلم</td><td>'+fmt(deposit)+'</td></tr><tr><td>المبلغ المتبقي</td><td>'+fmt(remaining)+'</td></tr></table><div class="note">يُعد هذا الوصل خاصاً بالحجز المذكور أعلاه. يرجى الاحتفاظ به وتقديمه عند التواصل مع إدارة قاعة الحفلات لينا.</div><div class="note">إمضاء وختم الإدارة: ____________________</div></div><div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button><a class="gold" href="'+waUrl+'" target="_blank" rel="noopener">فتح واتساب للزبون</a></div></html>');w.document.close();
 }
 async function saveAdminBooking(id){
  const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
