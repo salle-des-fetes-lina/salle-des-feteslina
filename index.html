@@ -3787,7 +3787,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     <button onclick="saveLinaBookingDetails(${i})" class="w-full px-3 py-2 rounded-lg bg-gold text-white text-[11px] font-bold">حفظ بيانات الحجز</button>
                     <div class="flex flex-wrap gap-2">
                         ${b.status !== 'مؤكد' ? `<button onclick="setLinaBookingStatus(${i}, 'مؤكد')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">تأكيد</button>` : ''}
-                        ${b.status === 'مؤكد' ? `<button onclick="sendLinaBookingConfirmationWhatsApp(${i})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">إرسال رسالة التأكيد عبر واتساب</button>` : ''}
+                        ${b.status === 'مؤكد' ? `<button onclick="generateLinaBonReservation(${i})" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">إنشاء BON DE RÉSERVATION</button><button onclick="sendLinaBookingConfirmationWhatsApp(${i})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">إرسال رسالة التأكيد عبر واتساب</button>` : ''}
                         ${b.status !== 'بانتظار إرسال دليل العربون' ? `<button onclick="setLinaBookingStatus(${i}, 'بانتظار إرسال دليل العربون')" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">إعادة للانتظار</button>` : ''}
                         ${b.status !== 'ملغى' ? `<button onclick="setLinaBookingStatus(${i}, 'ملغى')" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-[11px] font-bold">إلغاء</button>` : ''}
                     </div>
