@@ -3787,7 +3787,7 @@ fTPUvpX8O/tDhr6Z+df1WulfK/4J/9k=
                     <button onclick="saveLinaBookingDetails(${i})" class="w-full px-3 py-2 rounded-lg bg-gold text-white text-[11px] font-bold">حفظ بيانات الحجز</button>
                     <div class="flex flex-wrap gap-2">
                         ${b.status !== 'مؤكد' ? `<button onclick="setLinaBookingStatus(${i}, 'مؤكد')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">تأكيد</button>` : ''}
-                        ${b.status === 'مؤكد' ? `<button onclick="generateLinaBonReservation(${i})" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">إنشاء BON DE RÉSERVATION</button><button onclick="sendLinaBookingConfirmationWhatsApp(${i})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">إرسال رسالة التأكيد عبر واتساب</button>` : ''}
+                        ${b.status === 'مؤكد' ? `<button onclick="generateLinaBonReservation(${i})" class="px-3 py-1.5 rounded-lg bg-burgundy text-white text-[11px] font-bold">إنشاء BON DE RÉSERVATION</button><button onclick="sendLinaBookingConfirmationWhatsApp(${i})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">إرسال رسالة التأكيد عبر واتساب</button><button onclick="sendLinaBookingReceiptWhatsApp(${i})" class="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-[11px] font-bold">إرسال الوصل عبر واتساب</button>` : ''}
                         ${b.status !== 'بانتظار إرسال دليل العربون' ? `<button onclick="setLinaBookingStatus(${i}, 'بانتظار إرسال دليل العربون')" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold">إعادة للانتظار</button>` : ''}
                         ${b.status !== 'ملغى' ? `<button onclick="setLinaBookingStatus(${i}, 'ملغى')" class="px-3 py-1.5 rounded-lg bg-red-700 text-white text-[11px] font-bold">إلغاء</button>` : ''}
                     </div>
@@ -4015,6 +4015,31 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
             '<div class="actions"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div></main></body></html>';
             w.document.open(); w.document.write(html); w.document.close();
             showToast('تم إنشاء الوصل بنفس ترتيب نموذج DOLISOFT. احفظه PDF.');
+        }
+
+        function sendLinaBookingReceiptWhatsApp(index) {
+            if (!window.appState?.isAdmin) return showToast('هذه الخاصية متاحة للإدارة فقط');
+            const booking = window._linaAdminBookings?.[index];
+            if (!booking || booking.status !== 'مؤكد') return showToast('يجب تأكيد الحجز أولاً');
+            if (booking.total_amount == null || booking.total_amount === '' || booking.deposit_amount == null || booking.deposit_amount === '' || Number(booking.deposit_amount) <= 0) {
+                return showToast('أدخل المبلغ الإجمالي والعربون المستلم واحفظهما أولاً');
+            }
+            let phone = String(booking.phone || '').replace(/\\D/g, '');
+            if (phone.startsWith('0')) phone = '213' + phone.slice(1);
+            else if (!phone.startsWith('213')) phone = '213' + phone;
+            if (phone.length < 10) return showToast('رقم هاتف العميل غير صالح');
+            // Create the customer-specific receipt first; the administrator attaches the saved PDF in WhatsApp.
+            generateLinaBonReservation(index);
+            const message = [
+                'مرحباً ' + (booking.customer_name || 'بكم') + ' 🌷',
+                'يسرّ إدارة قاعة الحفلات لينا إرسال وصل الحجز الخاص بكم.',
+                'رقم الحجز: ' + (booking.ref || ('#' + booking.id)),
+                'تاريخ الحفل: ' + (booking.event_date || '—'),
+                'نرجو إرفاق ملف BON DE RÉSERVATION PDF الذي تم فتحه مع هذه الرسالة قبل الإرسال.',
+                'شكراً لثقتكم بقاعة الحفلات لينا 💐'
+            ].join('\\n');
+            window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(message), '_blank');
+            showToast('تم فتح الوصل ومحادثة واتساب. احفظ الوصل PDF وأرفقه يدوياً قبل الإرسال.');
         }
 
         function sendLinaBookingConfirmationWhatsApp(index) {
