@@ -509,9 +509,19 @@ function sendAdminBookingReceiptWhatsApp(id){
   try{
    const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
    const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
-   pdf.save(filename);
-   alert('تم إنشاء وصل PDF وتحميله. ستُفتح محادثة الزبون مباشرة برسالة فارغة. أرفق ملف الوصل من التنزيلات واضغط إرسال.');
-   window.location.assign(waUrl);
+   const pdfBlob=pdf.output('blob');
+   if(!pdfBlob||pdfBlob.size<1000)throw new Error('ملف PDF الناتج فارغ أو لم يكتمل إنشاؤه.');
+   const fileUrl=URL.createObjectURL(pdfBlob);
+   const downloadLink=document.createElement('a');
+   downloadLink.href=fileUrl;
+   downloadLink.download=filename;
+   downloadLink.style.display='none';
+   document.body.appendChild(downloadLink);
+   downloadLink.click();
+   downloadLink.remove();
+   alert('تم تجهيز وصل PDF وبدء تحميله. بعد إغلاق هذه الرسالة ستُفتح محادثة الزبون برسالة فارغة. أرفق ملف الوصل من التنزيلات ثم اضغط إرسال.');
+   setTimeout(()=>{window.location.href=waUrl;},1200);
+   setTimeout(()=>URL.revokeObjectURL(fileUrl),60000);
   }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
  };
  const templateUrl='https://salle-des-fetes-lina.github.io/salle-des-feteslina/assets/dolisoft-template.pdf';
