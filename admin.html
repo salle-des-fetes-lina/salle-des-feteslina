@@ -423,14 +423,11 @@ function renderAdminBookings(){
     '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button type="button" class="glass-btn primary" onclick="window.sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button></div></article>';
   }).join('');
 }
-async function buildDolisoftReceiptPdf(templateDataUrl, data){
+async function buildDolisoftReceiptPdf(templateBytes, data){
  if(!window.pdfjsLib||!window.jspdf?.jsPDF)throw new Error('مكتبات إنشاء PDF لم تُحمّل. حدّث الصفحة وحاول مجدداً.');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  await document.fonts.ready;
- const raw=atob(templateDataUrl.split(',')[1]);
- const bytes=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
- const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+ const pdf=await pdfjsLib.getDocument({data:templateBytes}).promise;
  const page=await pdf.getPage(1);
  const renderScale=2.5;
  const viewport=page.getViewport({scale:renderScale});
@@ -517,18 +514,14 @@ function sendAdminBookingReceiptWhatsApp(id){
    window.location.assign(waUrl);
   }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
  };
- let template=localStorage.getItem('lina_dolisoft_template_pdf_v1');
- if(template){saveAndSend(template);return}
- const input=document.createElement('input');input.type='file';input.accept='application/pdf';
- input.onchange=()=>{
-  const file=input.files?.[0];if(!file)return
-  if(file.type!=='application/pdf'){alert('اختر ملف PDF الأصلي من DOLISOFT.');return}
-  const reader=new FileReader();
-  reader.onload=()=>{try{localStorage.setItem('lina_dolisoft_template_pdf_v1',reader.result)}catch(e){alert('تعذر حفظ القالب في هذا المتصفح. أعد المحاولة أو اختر الملف عند كل استخدام.')}saveAndSend(reader.result)};
-  reader.onerror=()=>{alert('تعذر قراءة ملف PDF.');};
-  reader.readAsDataURL(file);
- };
- input.click();
+ const templateUrl='https://salle-des-fetes-lina.github.io/salle-des-feteslina/assets/dolisoft-template.pdf';
+ fetch(templateUrl,{cache:'no-store'}).then(response=>{
+  if(!response.ok)throw new Error('تعذر تحميل قالب الوصل الأصلي من الموقع ('+response.status+').');
+  return response.arrayBuffer();
+ }).then(buffer=>saveAndSend(new Uint8Array(buffer))).catch(err=>{
+  console.error(err);
+  alert('تعذر تحميل قالب DOLISOFT: '+(err?.message||err)+'\\nتحقق من نشر ملف القالب في GitHub Pages ثم أعد المحاولة.');
+ });
  } catch(err) {
   console.error('LINA receipt button failed:',err);
   alert('تعذر تشغيل زر الوصل: '+(err?.message||'خطأ غير معروف'));
