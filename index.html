@@ -3977,6 +3977,28 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
             }[ch]));
         }
 
+        function generateLinaBonReservation(index) {
+            if (!window.appState?.isAdmin) return showToast('هذه الخاصية للإدارة فقط');
+            const b = window._linaAdminBookings?.[index];
+            if (!b || b.status !== 'مؤكد') return showToast('أكد الحجز أولاً');
+            const esc = v => escapeLinaText(v == null || v === '' ? 'غير محدد' : v);
+            const money = v => v == null || v === '' ? 'غير محدد' : Number(v).toLocaleString('fr-FR') + ' DA';
+            const hasAmounts = b.total_amount != null && b.deposit_amount != null;
+            const rest = hasAmounts ? Math.max(0, Number(b.total_amount) - Number(b.deposit_amount)) : null;
+            const w = window.open('', '_blank');
+            if (!w) return showToast('اسمح بالنوافذ المنبثقة لإنشاء الوصل');
+            const html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>BON DE RÉSERVATION</title><style>@page{size:A4;margin:14mm}body{font:13px Arial;color:#222}.page{max-width:180mm;margin:auto}.head{border-bottom:3px solid #8b1e3f;padding:10px 0}.brand{font-size:23px;color:#8b1e3f;font-weight:bold}.title{text-align:center;letter-spacing:4px;margin:24px;font-size:20px}.box{border:1px solid #888;padding:12px;margin:10px 0;line-height:2}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.money{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #777;margin:15px 0}.money div{text-align:center;border-right:1px solid #777;padding:10px}.money b{display:block;background:#f2eadb;padding:7px}.money span{display:block;padding:10px;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:9px;text-align:center}th{background:#f2eadb}.sign{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:25px}.sign div{height:85px;border:1px solid #777;text-align:center;padding-top:8px}.print{text-align:center;margin:20px}.print button{padding:10px 22px;background:#8b1e3f;color:white;border:0;border-radius:6px}@media print{.print{display:none}}</style></head><body><main class="page">' +
+            '<header class="head"><div class="brand">SALLE DES FÊTES LINA</div><div dir="rtl">قاعة الحفلات لينا — بئر توتة، الجزائر</div><div>Tél : 0552062320 / 0555166137 · salledesfeteslina07@gmail.com</div></header>' +
+            '<h1 class="title">BON DE RÉSERVATION</h1><div style="text-align:center">Référence : <b>' + esc(b.ref || b.id) + '</b> — ' + new Date().toLocaleDateString('fr-DZ') + '</div>' +
+            '<div class="grid"><section class="box"><b>CLIENT</b><br>Nom : ' + esc(b.customer_name) + '<br>Téléphone : ' + esc(b.phone) + '</section><section class="box"><b>ÉVÉNEMENT</b><br>Date : ' + esc(b.event_date) + '<br>Type : ' + esc(b.event_type) + '<br>Période : ' + esc(b.shift) + '<br>Invités : ' + esc(b.guest_count) + '</section></div>' +
+            '<section class="money"><div><b>MONTANT TOTAL</b><span>' + money(b.total_amount) + '</span></div><div><b>ACOMPTE REÇU</b><span>' + money(b.deposit_amount) + '</span></div><div><b>RESTE À PAYER</b><span>' + (hasAmounts ? money(rest) : 'غير محدد') + '</span></div></section>' +
+            '<table><tr><th>DÉSIGNATION</th><th>MONTANT</th></tr><tr><td>Réservation de la salle</td><td>' + money(b.total_amount) + '</td></tr><tr><td>Acompte reçu</td><td>' + money(b.deposit_amount) + '</td></tr><tr><td>Solde restant</td><td>' + (hasAmounts ? money(rest) : 'غير محدد') + '</td></tr></table>' +
+            '<section class="box" dir="rtl"><b>ملاحظة:</b> هذا الوصل يثبت تأكيد الحجز من طرف إدارة قاعة الحفلات لينا. يرجى الاحتفاظ به.</section>' +
+            '<section class="sign"><div>توقيع الزبون</div><div>ختم وتوقيع الإدارة</div></section><div class="print"><button onclick="window.print()">طباعة / حفظ PDF</button></div></main></body></html>';
+            w.document.open(); w.document.write(html); w.document.close();
+            showToast('تم إنشاء BON ببيانات الزبون. احفظه PDF ثم أرفقه يدوياً في واتساب.');
+        }
+
         function sendLinaBookingConfirmationWhatsApp(index) {
             const booking = window._linaAdminBookings?.[index];
             if (!booking || booking.status !== 'مؤكد') {
