@@ -420,7 +420,7 @@ function renderAdminBookings(){
     '<label>السعر الإجمالي (دج)<input id="bk-total-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.total_amount??'')+'"></label>'+
     '<label>العربون (دج)<input id="bk-deposit-'+b.id+'" type="number" min="0" step="100" value="'+esc(b.deposit_amount??'')+'"></label>'+
     '<label style="grid-column:1/-1">ملاحظات الإدارة<textarea id="bk-notes-'+b.id+'" rows="2" maxlength="2000">'+esc(b.notes||'')+'</textarea></label>'+
-    '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button></div></article>';
+    '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button type="button" class="glass-btn primary" onclick="window.sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button></div></article>';
   }).join('');
 }
 async function buildDolisoftReceiptPdf(templateDataUrl, data){
@@ -483,7 +483,9 @@ async function buildDolisoftReceiptPdf(templateDataUrl, data){
  return out;
 }
 function sendAdminBookingReceiptWhatsApp(id){
- const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
+ try {
+ const b=adminBookings.find(x=>Number(x.id)===Number(id));
+ if(!b){alert('لم أتمكن من العثور على بيانات هذا الحجز. حدّث صفحة الإدارة وحاول مجدداً.');return;}
  const val=k=>el('bk-'+k+'-'+id)?.value??'';
  const name=val('name').trim()||b.customer_name||'';
  const phone=val('phone').trim()||b.phone||'';
@@ -528,7 +530,12 @@ function sendAdminBookingReceiptWhatsApp(id){
   reader.readAsDataURL(file);
  };
  input.click();
+ } catch(err) {
+  console.error('LINA receipt button failed:',err);
+  alert('تعذر تشغيل زر الوصل: '+(err?.message||'خطأ غير معروف'));
+ }
 }
+window.sendAdminBookingReceiptWhatsApp=sendAdminBookingReceiptWhatsApp;
 async function saveAdminBooking(id){
  const b=adminBookings.find(x=>Number(x.id)===Number(id));if(!b)return;
  const val=k=>el('bk-'+k+'-'+id)?.value??'';
