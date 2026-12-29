@@ -423,6 +423,7 @@ function renderAdminBookings(){
     '</div><div class="booking-actions"><button class="glass-btn primary" onclick="saveAdminBooking('+b.id+')">حفظ تعديلات الحجز</button><button class="glass-btn gold-btn" onclick="copyBookingPhone('+b.id+')">نسخ رقم الهاتف</button><button class="glass-btn primary" onclick="sendAdminBookingReceiptWhatsApp('+b.id+')">إرسال وصل الحجز عبر واتساب</button></div></article>';
   }).join('');
 }
+async function buildDolisoftReceiptPdf(templateDataUrl, data){
  if(!window.pdfjsLib||!window.jspdf?.jsPDF)throw new Error('مكتبات إنشاء PDF لم تُحمّل. حدّث الصفحة وحاول مجدداً.');
  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
  await document.fonts.ready;
