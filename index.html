@@ -4178,33 +4178,40 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
         function openBookingReceipt(booking) {
             if (!booking) return;
             window.activeReceiptData = booking;
-            const modal = document.getElementById('receipt-modal');
-            const content = document.getElementById('receipt-content');
-            const waBtn = document.getElementById('receipt-whatsapp-btn');
-            if (!modal || !content) return;
 
-            content.innerHTML = `
-                <div class="flex justify-between"><span>الرقم المرجعي:</span><strong class="text-burgundy">${booking.ref}</strong></div>
-                <div class="flex justify-between"><span>الزبون:</span><strong>${booking.name}</strong></div>
-                <div class="flex justify-between"><span>الهاتف:</span><strong dir="ltr">${booking.phone}</strong></div>
-                <div class="flex justify-between"><span>التاريخ:</span><strong dir="ltr">${booking.date}</strong></div>
-                <div class="flex justify-between"><span>المناسبة:</span><strong>${booking.eventType}</strong></div>
-                <div class="flex justify-between"><span>الفترة:</span><strong>${booking.shift}</strong></div>
-                <div class="flex justify-between"><span>عدد المدعوين:</span><strong>${booking.guestCount ?? booking.guest_count ?? 'غير محدد'}</strong></div>
-                <div class="pt-2 border-t border-gold/20 text-[11px] text-amber-900 font-bold">
-                    يجب إرسال إشعار الحجز إلى إدارة قاعة لينا عبر واتساب لإتمام هذه الخطوة.
-                </div>
-            `;
-
-            const closeBtn = document.getElementById('receipt-close-btn');
-            if (closeBtn) { closeBtn.disabled = true; closeBtn.classList.add('opacity-50','cursor-not-allowed'); }
-            if (waBtn) {
-                const msg = `إشعار حجز جديد – قاعة الحفلات لينا%0Aرقم الطلب: ${booking.ref}%0Aاسم الزبون: ${booking.name}%0Aرقم الهاتف: ${booking.phone}%0Aتاريخ المناسبة: ${booking.date}%0Aنوع المناسبة: ${booking.eventType}%0Aالفترة: ${booking.shift}%0Aعدد المدعوين: ${booking.guestCount ?? booking.guest_count ?? 'غير محدد'}`;
-                waBtn.href = `https://wa.me/213552062320?text=${encodeURIComponent(msg)}`;
+            // جهّز وصل PDF تلقائياً ثم افتح محادثة القاعة مباشرة دون نافذة وسيطة.
+            try {
+                const receiptCanvas = renderReceiptToCanvas(booking);
+                const pdfBlob = buildPdfFromReceiptCanvas(receiptCanvas);
+                const pdfUrl = URL.createObjectURL(pdfBlob);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = pdfUrl;
+                downloadLink.download = `وصل-حجز-لينا-${booking.ref || 'receipt'}.pdf`;
+                downloadLink.style.display = 'none';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                downloadLink.remove();
+                setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+            } catch (pdfError) {
+                console.error('LINA receipt PDF generation:', pdfError);
+                showToast('تم حفظ الحجز، لكن تعذر تجهيز ملف PDF تلقائياً.');
             }
 
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            const msg = [
+                'السلام عليكم، أرسل لكم طلب حجز جديد لقاعة الحفلات لينا.',
+                'رقم الطلب: ' + (booking.ref || '—'),
+                'اسم الزبون: ' + (booking.name || '—'),
+                'رقم الهاتف: ' + (booking.phone || '—'),
+                'تاريخ المناسبة: ' + (booking.date || '—'),
+                'نوع المناسبة: ' + (booking.eventType || '—'),
+                'الفترة: ' + (booking.shift || '—'),
+                'عدد المدعوين: ' + (booking.guestCount ?? booking.guest_count ?? 'غير محدد'),
+                'يرجى الاطلاع على ملف PDF المرفق بعد تحميله.'
+            ].join('\n');
+            const whatsappUrl = 'https://wa.me/213552062320?text=' + encodeURIComponent(msg);
+
+            showToast('تم تجهيز وصل PDF. افتح واتساب وأرفق الملف الذي تم تحميله ثم اضغط إرسال.');
+            setTimeout(() => { window.location.assign(whatsappUrl); }, 900);
         }
 
         function markWhatsAppNoticeOpened() {
