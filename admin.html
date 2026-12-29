@@ -432,12 +432,13 @@ async function buildDolisoftReceiptPdf(templateDataUrl, data){
  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
  const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
  const page=await pdf.getPage(1);
- const viewport=page.getViewport({scale:1020/612});
+ const renderScale=2.5;
+ const viewport=page.getViewport({scale:renderScale});
  const canvas=document.createElement('canvas');
  canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
  const ctx=canvas.getContext('2d');
  await page.render({canvasContext:ctx,viewport}).promise;
- const sx=canvas.width/1020,sy=canvas.height/1320;
+ const sx=canvas.width/1020,sy=canvas.height/1320; // إحداثيات القالب المرجعية مع إخراج عالي الدقة
  const rect=(x,y,w,h)=>{ctx.save();ctx.fillStyle='#fff';ctx.fillRect(x*sx,y*sy,w*sx,h*sy);ctx.restore()};
  const txt=(text,x,y,size=14,opts={})=>{
   ctx.save();ctx.fillStyle=opts.color||'#111';ctx.font=(opts.bold?'700 ':'400 ')+(size*sx)+'px Cairo, Arial, sans-serif';
@@ -451,7 +452,7 @@ async function buildDolisoftReceiptPdf(templateDataUrl, data){
  const today=new Date().toLocaleDateString('fr-FR');
  // Replace only the variable values; the original DOLISOFT page remains the background.
  rect(360,264,300,25);txt('N° '+ref+' · '+today,510,282,14,{align:'center',direction:'ltr',bold:true});
- rect(428,296,164,22);txt('CONFIRMÉE',510,312,12,{align:'center',direction:'ltr',bold:true});
+ rect(408,296,204,22);txt('RÉSERVATION CONFIRMÉE',510,312,11,{align:'center',direction:'ltr',bold:true});
  rect(119,362,382,107);
  txt(data.name,130,386,16,{bold:true,direction:'rtl'});
  txt('Tél : '+data.phone,130,405,13,{bold:true,direction:'ltr'});
@@ -478,7 +479,7 @@ async function buildDolisoftReceiptPdf(templateDataUrl, data){
  txt(data.remaining===0?'Payé':'À payer',840,734,12,{align:'center',bold:true,direction:'rtl'});
  const {jsPDF}=window.jspdf;
  const out=new jsPDF({orientation:'portrait',unit:'pt',format:'letter',compress:true});
- out.addImage(canvas.toDataURL('image/jpeg',0.97),'JPEG',0,0,612,792,undefined,'FAST');
+ out.addImage(canvas.toDataURL('image/jpeg',0.99),'JPEG',0,0,612,792,undefined,'FAST');
  out.setProperties({title:'BON DE RÉSERVATION - '+ref,subject:'Salle des Fêtes Lina'});
  return out;
 }
@@ -512,7 +513,7 @@ function sendAdminBookingReceiptWhatsApp(id){
    const pdf=await buildDolisoftReceiptPdf(dataUrl,data);
    const filename='BON-RESERVATION-'+String(data.ref).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf';
    pdf.save(filename);
-   alert('تم إنشاء وتحميل وصل PDF. سيتم فتح واتساب الآن؛ أرفق الملف الذي تم تحميله ثم أرسله للزبون يدوياً.');
+   alert('تم إنشاء وتحميل وصل PDF بجودة عالية. سيتم فتح محادثة الزبون في واتساب؛ أرفق ملف BON-RESERVATION الذي تم تحميله ثم أرسله.');
    window.location.assign(waUrl);
   }catch(err){console.error(err);alert('تعذر إنشاء الوصل: '+(err?.message||err));}
  };
