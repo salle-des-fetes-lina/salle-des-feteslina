@@ -3978,25 +3978,43 @@ a[role="button"]:focus-visible{outline:3px solid rgba(181,148,73,.42)!important;
         }
 
         function generateLinaBonReservation(index) {
-            if (!window.appState?.isAdmin) return showToast('هذه الخاصية للإدارة فقط');
+            if (!window.appState?.isAdmin) return showToast('هذه الخاصية متاحة للإدارة فقط');
             const b = window._linaAdminBookings?.[index];
-            if (!b || b.status !== 'مؤكد') return showToast('أكد الحجز أولاً');
-            const esc = v => escapeLinaText(v == null || v === '' ? 'غير محدد' : v);
-            const money = v => v == null || v === '' ? 'غير محدد' : Number(v).toLocaleString('fr-FR') + ' DA';
-            const hasAmounts = b.total_amount != null && b.deposit_amount != null;
-            const rest = hasAmounts ? Math.max(0, Number(b.total_amount) - Number(b.deposit_amount)) : null;
+            if (!b || b.status !== 'مؤكد') return showToast('يجب تأكيد الحجز أولاً');
+            if (b.total_amount == null || b.total_amount === '' || b.deposit_amount == null || b.deposit_amount === '' || Number(b.deposit_amount) <= 0) {
+                return showToast('أدخل السعر الإجمالي والعربون المستلم ثم احفظ بيانات الحجز قبل إنشاء الوصل');
+            }
+            const esc = v => escapeLinaText(v == null || v === '' ? '—' : v);
+            const money = v => Number(v || 0).toLocaleString('fr-FR') + ' DA';
+            const total = Number(b.total_amount), deposit = Number(b.deposit_amount);
+            const rest = Math.max(0, total - deposit);
+            const ref = b.ref || ('RES-' + String(b.id).padStart(4, '0'));
+            const date = new Date().toLocaleDateString('fr-DZ');
+            const eventDate = b.event_date ? new Date(b.event_date + 'T12:00:00').toLocaleDateString('fr-FR', {day:'numeric',month:'long',year:'numeric'}) : '—';
+            const period = String(b.shift || '');
+            const hours = period.includes('عشاء') || /diner|dîner/i.test(period) ? '16:00 - 21:00 (5h)' :
+                          period.includes('فطور') || /matin|breakfast/i.test(period) ? '10:00 - 17:00 (7h)' : period || '—';
+            const eventType = b.event_type || '—';
             const w = window.open('', '_blank');
-            if (!w) return showToast('اسمح بالنوافذ المنبثقة لإنشاء الوصل');
-            const html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>BON DE RÉSERVATION</title><style>@page{size:A4;margin:14mm}body{font:13px Arial;color:#222}.page{max-width:180mm;margin:auto}.head{border-bottom:3px solid #8b1e3f;padding:10px 0}.brand{font-size:23px;color:#8b1e3f;font-weight:bold}.title{text-align:center;letter-spacing:4px;margin:24px;font-size:20px}.box{border:1px solid #888;padding:12px;margin:10px 0;line-height:2}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.money{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #777;margin:15px 0}.money div{text-align:center;border-right:1px solid #777;padding:10px}.money b{display:block;background:#f2eadb;padding:7px}.money span{display:block;padding:10px;font-weight:bold}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:9px;text-align:center}th{background:#f2eadb}.sign{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:25px}.sign div{height:85px;border:1px solid #777;text-align:center;padding-top:8px}.print{text-align:center;margin:20px}.print button{padding:10px 22px;background:#8b1e3f;color:white;border:0;border-radius:6px}@media print{.print{display:none}}</style></head><body><main class="page">' +
-            '<header class="head"><div class="brand">SALLE DES FÊTES LINA</div><div dir="rtl">قاعة الحفلات لينا — بئر توتة، الجزائر</div><div>Tél : 0552062320 / 0555166137 · salledesfeteslina07@gmail.com</div></header>' +
-            '<h1 class="title">BON DE RÉSERVATION</h1><div style="text-align:center">Référence : <b>' + esc(b.ref || b.id) + '</b> — ' + new Date().toLocaleDateString('fr-DZ') + '</div>' +
-            '<div class="grid"><section class="box"><b>CLIENT</b><br>Nom : ' + esc(b.customer_name) + '<br>Téléphone : ' + esc(b.phone) + '</section><section class="box"><b>ÉVÉNEMENT</b><br>Date : ' + esc(b.event_date) + '<br>Type : ' + esc(b.event_type) + '<br>Période : ' + esc(b.shift) + '<br>Invités : ' + esc(b.guest_count) + '</section></div>' +
-            '<section class="money"><div><b>MONTANT TOTAL</b><span>' + money(b.total_amount) + '</span></div><div><b>ACOMPTE REÇU</b><span>' + money(b.deposit_amount) + '</span></div><div><b>RESTE À PAYER</b><span>' + (hasAmounts ? money(rest) : 'غير محدد') + '</span></div></section>' +
-            '<table><tr><th>DÉSIGNATION</th><th>MONTANT</th></tr><tr><td>Réservation de la salle</td><td>' + money(b.total_amount) + '</td></tr><tr><td>Acompte reçu</td><td>' + money(b.deposit_amount) + '</td></tr><tr><td>Solde restant</td><td>' + (hasAmounts ? money(rest) : 'غير محدد') + '</td></tr></table>' +
-            '<section class="box" dir="rtl"><b>ملاحظة:</b> هذا الوصل يثبت تأكيد الحجز من طرف إدارة قاعة الحفلات لينا. يرجى الاحتفاظ به.</section>' +
-            '<section class="sign"><div>توقيع الزبون</div><div>ختم وتوقيع الإدارة</div></section><div class="print"><button onclick="window.print()">طباعة / حفظ PDF</button></div></main></body></html>';
+            if (!w) return showToast('يرجى السماح بالنوافذ المنبثقة لفتح BON DE RÉSERVATION');
+            const html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>BON DE RÉSERVATION - ' + esc(ref) + '</title>' +
+            '<style>@page{size:A4;margin:13mm}*{box-sizing:border-box}body{font-family:Arial,Tahoma,sans-serif;color:#171717;font-size:10px;margin:0}.page{width:100%;max-width:184mm;margin:auto}.head{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;border-bottom:1px solid #333;padding:0 0 10px}.logo{width:68px;height:68px;border:1px solid #b99a55;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#b99a55;font:italic 42px Georgia}.brand{font-size:20px;font-weight:800;letter-spacing:.4px;margin-bottom:5px}.head .details{font-size:10px;line-height:1.55}.title{text-align:center;font-size:17px;letter-spacing:6px;font-weight:800;margin:13px 0 4px}.ref{text-align:center;font-size:10px;margin-bottom:7px}.status{text-align:center;border:1px solid #333;width:max-content;margin:0 auto 9px;padding:4px 15px;font-size:9px;font-weight:bold;letter-spacing:2px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:5px}.panel{border:1px solid #444;min-height:95px}.panel h3,.money h3,.table th,.sign h3{background:#ededed;margin:0;padding:7px;text-align:center;font-size:10px;letter-spacing:1px;border-bottom:1px solid #555}.inside{padding:8px;line-height:1.8;font-size:10px}.money{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 7px;border:1px solid #555}.money>div{border-right:1px solid #555;text-align:center}.money>div:last-child{border:0}.money strong{display:block;padding:11px 3px;font-size:14px}.table{width:100%;border-collapse:collapse;margin:6px 0}.table th,.table td{border:1px solid #555;padding:7px;text-align:left}.table th{text-align:center}.table td:last-child{text-align:right;font-weight:bold;white-space:nowrap}.section-title{font-weight:bold;font-size:10px;letter-spacing:.5px;border-bottom:1px solid #333;padding:5px 0 3px;margin-top:7px}.conditions{font-size:9px;line-height:1.7;padding:3px 0}.conditions div{margin:1px 0}.signs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}.sign{border:1px solid #555;height:76px;position:relative}.sign h3{border-bottom:1px solid #555}.sign small{position:absolute;bottom:5px;left:7px;color:#555}.actions{text-align:center;margin:12px}.actions button{padding:9px 22px;background:#333;color:#fff;border:0;border-radius:4px;font-weight:bold}@media print{.actions{display:none}}</style></head><body><main class="page">' +
+            '<header class="head"><div class="logo">L</div><div><div class="brand">SALLE DES FÊTES LINA</div><div class="details" dir="rtl">طريق الشهيد محمد علي</div><div class="details">Tél : 0552062320 / 0555166137<br>salledesfeteslina07@gmail.com</div></div></header>' +
+            '<h1 class="title">BON DE RÉSERVATION</h1><div class="ref">N° <b>' + esc(ref) + '</b> · ' + date + '</div><div class="status">RÉSERVATION CONFIRMÉE</div>' +
+            '<section class="cols"><div class="panel"><h3>CLIENT</h3><div class="inside"><b>' + esc(b.customer_name) + '</b><br>Tél : <span dir="ltr">' + esc(b.phone) + '</span></div></div>' +
+            '<div class="panel"><h3>ÉVÉNEMENT</h3><div class="inside">Réf : <b>' + esc(ref) + '</b><br><b>' + esc(eventType) + '</b><br>' + esc(eventDate) + '<br>Horaires : ' + esc(hours) + '<br>Salle : salledesfeteslina — 400 personnes<br>Nombre d’invités : ' + esc(b.guest_count) + '</div></div></section>' +
+            '<section class="money"><div><h3>MONTANT TOTAL</h3><strong>' + money(total) + '</strong></div><div><h3>ACOMPTE VERSÉ</h3><strong>' + money(deposit) + '</strong></div><div><h3>SOLDE RESTANT</h3><strong>' + money(rest) + '</strong></div></section>' +
+            '<table class="table"><tr><th>DÉSIGNATION</th><th>PRIX INDICATIF</th></tr><tr><td>Location salle « salledesfeteslina »<br><small>Capacité 400 personnes</small></td><td>' + money(total) + '</td></tr></table>' +
+            '<table class="table"><tr><th>ÉCHÉANCE</th><th>MONTANT</th><th>STATUT</th></tr><tr><td>Acompte à la confirmation</td><td>' + money(deposit) + '</td><td>Payé</td></tr><tr><td>Solde — à régler عند إكمال المبلغ الإجمالي للقاعة</td><td>' + money(rest) + '</td><td>' + (rest > 0 ? 'À payer' : 'Payé') + '</td></tr></table>' +
+            '<div class="section-title">CONDITIONS GÉNÉRALES</div><div class="conditions" dir="rtl">' +
+            '<div>• يُمنع منعاً باتاً استعمال الألعاب النارية، وفي حالة عدم احترام هذا البند يصبح مبلغ الإيداع مكتسباً.</div>' +
+            '<div>• في حالة إلغاء الحجز من طرف الزبون، يصبح المبلغ المسبق حقاً مكتسباً.</div>' +
+            '<div>• عند تكملة المبلغ الإجمالي للقاعة، يصبح حقاً مكتسباً ولا يُرد.</div>' +
+            '<div>• يتم دفع المبلغ المتبقي عند استلام قائمة المشتريات.</div></div>' +
+            '<div class="section-title">MENTIONS LÉGALES</div><section class="signs"><div class="sign"><h3>LE CLIENT</h3><small>Cachet et signature</small></div><div class="sign"><h3>L’ÉTABLISSEMENT</h3><small>Cachet et signature</small></div></section>' +
+            '<div class="actions"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div></main></body></html>';
             w.document.open(); w.document.write(html); w.document.close();
-            showToast('تم إنشاء BON ببيانات الزبون. احفظه PDF ثم أرفقه يدوياً في واتساب.');
+            showToast('تم إنشاء الوصل بنفس ترتيب نموذج DOLISOFT. احفظه PDF.');
         }
 
         function sendLinaBookingConfirmationWhatsApp(index) {
